@@ -1,0 +1,198 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@600;700;800&display=swap');
+
+:root {
+  --primary: #0066FF;
+  --accent: #FF6B35;
+  --success: #00C853;
+  --surface: #FFFFFF;
+  --surface-elevated: #F8F9FA;
+  --text-primary: #1A1A2E;
+  --text-secondary: #6B7280;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="dark"] {
+  --primary: #3D8BFF;
+  --accent: #FF8555;
+  --surface: #121212;
+  --surface-elevated: #1E1E1E;
+  --text-primary: #F5F5F5;
+  --text-secondary: #9CA3AF;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+.screen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 32px;
+  padding: 32px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.phone-frame {
+  width: 375px;
+  height: 812px;
+  background: var(--surface);
+  border-radius: 40px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  border: 8px solid #1A1A2E;
+  position: relative;
+}
+
+.phone-label {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 12px;
+  color: var(--text-secondary);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 16px 24px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  width: 100%;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--primary);
+  border: 2px solid var(--primary);
+  padding: 14px 24px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  width: 100%;
+  font-size: 16px;
+}
+
+.score-ring {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 8px solid var(--surface-elevated);
+  border-top-color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Outfit', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.card {
+  background: var(--surface-elevated);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+}
+
+.tab-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+  padding: 12px 0 28px;
+  background: var(--surface);
+  border-top: 1px solid rgba(0,0,0,0.06);
+}
+
+.tab-item {
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.tab-item.active { color: var(--primary); font-weight: 600; }
+
+h1, h2, h3 { font-family: 'Outfit', sans-serif; }
+
+.header {
+  font-family: 'Outfit', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  padding: 60px 24px 16px;
+}
+
+.input-field {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid #E5E7EB;
+  border-radius: var(--radius-md);
+  font-size: 16px;
+  margin-bottom: 12px;
+  background: var(--surface);
+}
+
+.sport-chip {
+  display: inline-block;
+  padding: 12px 20px;
+  background: var(--surface-elevated);
+  border-radius: var(--radius-md);
+  margin: 4px;
+  font-weight: 500;
+}
+
+.sport-chip.selected {
+  background: var(--primary);
+  color: white;
+}
+
+.progress-bar {
+  height: 6px;
+  background: var(--surface-elevated);
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 16px 24px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+
+.score-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0 24px;
+}
+
+.score-item {
+  background: var(--surface-elevated);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  text-align: center;
+}
+
+.score-item .value {
+  font-family: 'Outfit', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.score-item .label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EkkoU | Onboarding - Select Your Sport</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=JetBrains+Mono:wght@500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..900&display=swap" rel="stylesheet"/>
+<!-- Theme Config -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-error": "#690005",
+                    "surface-tint": "#b8d300",
+                    "surface-container-high": "#272a2b",
+                    "tertiary-container": "#e2e2e2",
+                    "primary": "#fffeff",
+                    "secondary-container": "#0264d3",
+                    "volt-green": "#d2f000",
+                    "on-surface": "#e1e3e4",
+                    "outline-muted": "rgba(144, 147, 120, 0.3)",
+                    "on-background": "#e1e3e4",
+                    "inverse-surface": "#e1e3e4",
+                    "secondary-fixed": "#d8e2ff",
+                    "outline-variant": "#454933",
+                    "on-tertiary-fixed": "#1a1c1c",
+                    "surface-container": "#1d2021",
+                    "background": "#111415",
+                    "data-blue": "#4b8eff",
+                    "surface-glass": "rgba(29, 32, 33, 0.6)",
+                    "on-primary": "#2c3400",
+                    "inverse-primary": "#576500",
+                    "on-error-container": "#ffdad6",
+                    "surface-dim": "#111415",
+                    "on-tertiary": "#2f3131",
+                    "on-secondary-container": "#e0e8ff",
+                    "surface-bright": "#373a3b",
+                    "error-container": "#93000a",
+                    "surface-variant": "#323536",
+                    "on-primary-fixed": "#191e00",
+                    "error": "#ffb4ab",
+                    "on-tertiary-fixed-variant": "#454747",
+                    "secondary": "#adc6ff",
+                    "primary-container": "#d2f000",
+                    "inverse-on-surface": "#2e3132",
+                    "on-tertiary-container": "#636465",
+                    "on-secondary-fixed-variant": "#004494",
+                    "on-secondary-fixed": "#001a41",
+                    "on-primary-container": "#5c6b00",
+                    "tertiary": "#ffffff",
+                    "on-secondary": "#002e69",
+                    "on-surface-variant": "#c6c9ac",
+                    "surface-ink": "#111415",
+                    "tertiary-fixed-dim": "#c6c6c7",
+                    "on-primary-fixed-variant": "#414c00",
+                    "surface": "#111415",
+                    "primary-fixed-dim": "#b8d300",
+                    "primary-fixed": "#d2f001",
+                    "secondary-fixed-dim": "#adc6ff",
+                    "outline": "#909379",
+                    "surface-container-low": "#191c1d",
+                    "tertiary-fixed": "#e2e2e2",
+                    "surface-container-lowest": "#0c0f10",
+                    "surface-container-highest": "#323536"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "lg": "24px",
+                    "gutter": "12px",
+                    "xs": "4px",
+                    "3xl": "64px",
+                    "xl": "32px",
+                    "2xl": "48px",
+                    "md": "16px",
+                    "container_margin": "16px",
+                    "sm": "8px"
+            },
+            "fontFamily": {
+                    "body-md": ["Inter"],
+                    "label-md": ["JetBrains Mono"],
+                    "label-sm": ["JetBrains Mono"],
+                    "headline-md": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "headline-lg": ["Inter"]
+            },
+            "fontSize": {
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                    "label-sm": ["10px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "headline-md": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "display-lg": ["64px", {"lineHeight": "1", "letterSpacing": "-0.04em", "fontWeight": "800"}],
+                    "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(29, 32, 33, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(144, 147, 120, 0.3);
+        }
+        .volt-glow {
+            filter: drop-shadow(0 0 12px rgba(210, 240, 0, 0.4));
+        }
+        .sport-card-active {
+            border-color: #d2f000;
+            background: rgba(210, 240, 0, 0.05);
+        }
+        .sport-card-active .icon-container {
+            color: #d2f000;
+            transform: scale(1.1);
+        }
+        .mesh-gradient {
+            background-color: #111415;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(210, 240, 0, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(210, 240, 0, 0.05) 0px, transparent 50%);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-md selection:bg-volt-green selection:text-black mesh-gradient min-h-screen flex flex-col overflow-x-hidden">
+<!-- Top Navigation Placeholder (Simplified for Onboarding as per Filter) -->
+<header class="docked full-width top-0 sticky z-50 flex justify-between items-center px-container_margin py-sm w-full backdrop-blur-xl border-b border-outline-muted">
+<div class="font-display-lg text-headline-md tracking-tighter text-volt-green">EkkoU</div>
+<div class="flex items-center gap-md">
+<span class="font-label-md text-on-surface-variant uppercase">Step 1 of 3</span>
+</div>
+</header>
+<main class="flex-grow flex flex-col items-center justify-center px-container_margin py-2xl max-w-4xl mx-auto w-full">
+<!-- Hero Header -->
+<div class="text-center mb-2xl">
+<h1 class="font-headline-lg text-headline-lg text-primary mb-sm">Select Your Sport</h1>
+<p class="font-body-md text-on-surface-variant max-w-md mx-auto">
+                Personalize your performance analytics engine by choosing your primary athletic focus.
+            </p>
+</div>
+<!-- Sport Selection Grid -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-lg w-full mb-3xl">
+<!-- Basketball -->
+<button class="glass-panel group relative flex flex-col items-center justify-center p-xl rounded-xl transition-all duration-300 active:scale-95 hover:border-volt-green/50" onclick="selectSport(this)">
+<div class="absolute inset-0 bg-volt-green/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-xl"></div>
+<div class="icon-container transition-transform duration-300 text-on-surface-variant mb-md">
+<span class="material-symbols-outlined !text-4xl" style="font-variation-settings: 'wght' 200;">sports_basketball</span>
+</div>
+<span class="font-label-md text-on-surface group-hover:text-volt-green transition-colors">BASKETBALL</span>
+</button>
+<!-- Tennis -->
+<button class="glass-panel group relative flex flex-col items-center justify-center p-xl rounded-xl transition-all duration-300 active:scale-95 hover:border-volt-green/50" onclick="selectSport(this)">
+<div class="absolute inset-0 bg-volt-green/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-xl"></div>
+<div class="icon-container transition-transform duration-300 text-on-surface-variant mb-md">
+<span class="material-symbols-outlined !text-4xl" style="font-variation-settings: 'wght' 200;">sports_tennis</span>
+</div>
+<span class="font-label-md text-on-surface group-hover:text-volt-green transition-colors">TENNIS</span>
+</button>
+<!-- Golf -->
+<button class="glass-panel group relative flex flex-col items-center justify-center p-xl rounded-xl transition-all duration-300 active:scale-95 hover:border-volt-green/50" onclick="selectSport(this)">
+<div class="absolute inset-0 bg-volt-green/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-xl"></div>
+<div class="icon-container transition-transform duration-300 text-on-surface-variant mb-md">
+<span class="material-symbols-outlined !text-4xl" style="font-variation-settings: 'wght' 200;">sports_golf</span>
+</div>
+<span class="font-label-md text-on-surface group-hover:text-volt-green transition-colors">GOLF</span>
+</button>
+<!-- Soccer -->
+<button class="glass-panel group relative flex flex-col items-center justify-center p-xl rounded-xl transition-all duration-300 active:scale-95 hover:border-volt-green/50" onclick="selectSport(this)">
+<div class="absolute inset-0 bg-volt-green/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-xl"></div>
+<div class="icon-container transition-transform duration-300 text-on-surface-variant mb-md">
+<span class="material-symbols-outlined !text-4xl" style="font-variation-settings: 'wght' 200;">sports_soccer</span>
+</div>
+<span class="font-label-md text-on-surface group-hover:text-volt-green transition-colors">SOCCER</span>
+</button>
+</div>
+<!-- Call to Action Section -->
+<div class="w-full max-w-sm">
+<button class="w-full bg-volt-green text-on-primary py-lg rounded-full font-label-md volt-glow opacity-50 cursor-not-allowed transition-all duration-300 active:scale-95 flex items-center justify-center gap-sm" disabled="" id="continue-btn">
+                CONTINUE
+                <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+<p class="text-center mt-md text-label-sm font-label-sm text-on-tertiary-fixed-variant">
+                YOU CAN CHANGE THIS LATER IN PROFILE SETTINGS
+            </p>
+</div>
+</main>
+<!-- Visual Flavor: Background Interactive Canvas Element (Subtle) -->
+<div class="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
+<div class="w-full h-full opacity-20" id="particle-canvas"></div>
+</div>
+<!-- Background Images for Visual Context (Hidden visually but available for engine) -->
+<div class="hidden">
+<img data-alt="A cinematic, high-contrast action shot of a professional basketball player mid-dunk, illuminated by intense volt-green stadium lights against a deep inked-black arena background. The image is hyper-detailed with sharp focus on the athlete's muscular definition and the technical texture of the court, embodying a premium and aggressive athletic brand identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAs4sT-JPocdBqiHptvx67K0SZBGVokJjnqDcXeC658dAspACWDhOHqYOSAjfYLbRiCJmukK0UsRh1Fg-W-atMVqWEYue2rrwNDpZt-H3zsKgaGT-M17VlZgqBPOW7giJTdHH6m5rffQGNP1pLR19Pc8MFZ4JVjgVmlR0xef7qe7oVQ8ug1nxqabH_vwQ9Dvqx9uH4LXCXaqGEjgJRNoI6HyiJ8WVuWCdcx-5vqPGxaUzeNP3FwF-MmwCTLfBUONgpbuxG3lqUJtk8"/>
+<img data-alt="A close-up, high-speed photography capture of a tennis ball impacting a racket string bed, with a glowing volt-green motion trail signifying advanced data tracking. The lighting is technical and diagnostic, set against a dark, minimalist training facility. The overall mood is futuristic, emphasizing precision and medical-grade sports analysis." src="https://lh3.googleusercontent.com/aida-public/AB6AXuByMNV4E9su0-neEF5m6DLDPkzM4OVaVHudq2jCsWSNLFHTE1h2Yf7oqOWl3dFYZ0HS6gl81Leipec_Zvs62aBiMWqPW6JsH-lfpkOUf55iHjmGVo2u8ieO4G1jG-CgiMQ18PI2H1rp9JYwLLC4JA_5qNr90YjLr0clHne1dijvUgJ9qddJA5IyT9_56SGOssXjniWnXF3BG7ExPZAYBrBkATvahr4wm8oRmT9GghUfAXvIlfwFT55uQILFOlKYJFzakF1sOgq-jwo"/>
+</div>
+<script>
+        function selectSport(element) {
+            // Remove active classes from all cards
+            document.querySelectorAll('button[onclick="selectSport(this)"]').forEach(btn => {
+                btn.classList.remove('sport-card-active', 'volt-glow');
+                btn.querySelector('.icon-container').classList.remove('text-volt-green');
+                btn.querySelector('.icon-container').style.fontVariationSettings = "'wght' 200, 'FILL' 0";
+            });
+
+            // Add active classes to selected card
+            element.classList.add('sport-card-active', 'volt-glow');
+            element.querySelector('.icon-container').classList.add('text-volt-green');
+            element.querySelector('.icon-container').style.fontVariationSettings = "'wght' 400, 'FILL' 1";
+
+            // Enable continue button
+            const btn = document.getElementById('continue-btn');
+            btn.disabled = false;
+            btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        // Lightweight atmospheric effect
+        const canvas = document.getElementById('particle-canvas');
+        function createParticle() {
+            const particle = document.createElement('div');
+            const size = Math.random() * 2 + 1;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.background = '#d2f000';
+            particle.style.position = 'absolute';
+            particle.style.left = `${Math.random() * 100}%`;
+            particle.style.top = `${Math.random() * 100}%`;
+            particle.style.borderRadius = '50%';
+            particle.style.opacity = Math.random() * 0.5;
+            particle.style.transition = `all ${Math.random() * 10 + 5}s linear`;
+            
+            canvas.appendChild(particle);
+            
+            setTimeout(() => {
+                particle.style.transform = `translate(${Math.random() * 100 - 50}px, ${Math.random() * -200}px)`;
+                particle.style.opacity = '0';
+            }, 100);
+
+            setTimeout(() => {
+                particle.remove();
+            }, 15000);
+        }
+
+        setInterval(createParticle, 500);
+    </script>
+</body></html>

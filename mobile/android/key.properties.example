@@ -1,0 +1,6 @@
+# Copy to key.properties and fill in after running scripts/create-android-keystore.ps1
+# NEVER commit key.properties or the .jks file to git.
+storePassword=YOUR_KEYSTORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=ekkou
+storeFile=../ekkou-upload-keystore.jks

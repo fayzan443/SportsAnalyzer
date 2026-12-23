@@ -1,0 +1,60 @@
+EkkoU — Google Play Store listing copy
+=====================================
+
+App name (max 30 characters)
+----------------------------
+EkkoU: AI Sports Coaching
+
+
+Short description (max 80 characters)
+-------------------------------------
+Compare your form to a player reference. Pose analysis, scores & coaching tips.
+
+
+Full description
+----------------
+EkkoU helps athletes improve by comparing their movement to a player reference video.
+
+HOW IT WORKS
+1. Record or upload your performance clip
+2. Add a player reference from gallery, camera, or a previous upload
+3. Get an Ekko Score with joint-level differences and clear coaching notes
+
+WHAT YOU GET
+• Side-by-side form comparison with pose tracking
+• You vs the player breakdown (angles, timing, match %)
+• Actionable coach notes, drills, and weekly practice ideas
+• Progress tracking so you can see improvement over time
+
+BUILT FOR REAL TRAINING
+EkkoU is a movement-analysis coaching aid — not a medical device. Use it to spot real differences between your video and the reference, then practice with focus.
+
+Download EkkoU and turn every session into clearer feedback.
+
+
+App category
+------------
+Sports
+
+
+Tags / keywords (internal — do not paste as spam)
+-------------------------------------------------
+sports coaching, form analysis, pose tracking, athlete training, video comparison, skill improvement
+
+
+Content rating notes
+--------------------
+Users aged 10+. Parental consent required for younger teens per your Terms.
+No social feed / public profiles in the standard app.
+
+
+Privacy policy
+--------------
+Use your published website Privacy page URL.
+
+
+Support / contact
+-----------------
+Email: support@ekkou.com
+Website: https://ekkou.tech/
+Privacy: https://ekkou.tech/privacy.html

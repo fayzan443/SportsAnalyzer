@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sportsanalyzer-api
+  labels:
+    app: sportsanalyzer-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sportsanalyzer-api
+  template:
+    metadata:
+      labels:
+        app: sportsanalyzer-api
+    spec:
+      containers:
+        - name: api
+          image: sportsanalyzer-api:latest
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: sportsanalyzer-secrets
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sportsanalyzer-api
+spec:
+  selector:
+    app: sportsanalyzer-api
+  ports:
+    - port: 80
+      targetPort: 8000
+  type: LoadBalancer
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sportsanalyzer-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sportsanalyzer-worker
+  template:
+    metadata:
+      labels:
+        app: sportsanalyzer-worker
+    spec:
+      containers:
+        - name: worker
+          image: sportsanalyzer-worker:latest
+          command: ["celery", "-A", "app.workers.celery_app", "worker", "--loglevel=info", "-Q", "default,video,ai"]
+          envFrom:
+            - secretRef:
+                name: sportsanalyzer-secrets
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "2Gi"
+              cpu: "1000m"

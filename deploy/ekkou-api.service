@@ -1,0 +1,23 @@
+[Unit]
+Description=EkkoU FastAPI (always-on)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/opt/sportsanalyzer/backend
+EnvironmentFile=-/opt/sportsanalyzer/.env
+Environment=API_PUBLIC_URL=http://149.102.159.253/sportsanalyzer/api
+Environment=ADMIN_URL=http://149.102.159.253/sportsanalyzer/admin
+Environment=USE_SQLITE=true
+Environment=CELERY_TASK_ALWAYS_EAGER=true
+Environment=USE_LOCAL_STORAGE=true
+Environment=APP_ENV=production
+Environment=DEBUG=false
+ExecStart=/opt/sportsanalyzer/backend/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2
+Restart=always
+RestartSec=3
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

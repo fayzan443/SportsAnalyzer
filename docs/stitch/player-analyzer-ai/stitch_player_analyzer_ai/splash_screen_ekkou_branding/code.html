@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EkkoU - Splash</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&amp;family=JetBrains+Mono:wght@500&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=JetBrains+Mono:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-container": "#4b8eff",
+                        "surface-variant": "#323536",
+                        "surface-container-high": "#282a2b",
+                        "inverse-primary": "#576500",
+                        "on-primary-fixed-variant": "#414c00",
+                        "on-primary-fixed": "#191e00",
+                        "tertiary": "#ffffff",
+                        "primary-fixed-dim": "#b8d300",
+                        "error": "#ffb4ab",
+                        "surface-container-low": "#191c1d",
+                        "surface": "#111415",
+                        "on-primary-container": "#5d6b00",
+                        "on-secondary-container": "#00285c",
+                        "on-error": "#690005",
+                        "outline-variant": "#454932",
+                        "on-error-container": "#ffdad6",
+                        "tertiary-fixed": "#e5e2e1",
+                        "on-tertiary-fixed": "#1c1b1b",
+                        "on-tertiary": "#313030",
+                        "surface-tint": "#b8d300",
+                        "tertiary-container": "#e5e2e1",
+                        "error-container": "#93000a",
+                        "on-surface-variant": "#c6c9ab",
+                        "secondary-fixed": "#d8e2ff",
+                        "on-surface": "#e1e3e4",
+                        "inverse-on-surface": "#2e3132",
+                        "secondary": "#adc6ff",
+                        "on-tertiary-container": "#656464",
+                        "primary-fixed": "#d2f000",
+                        "tertiary-fixed-dim": "#c8c6c5",
+                        "surface-bright": "#373a3b",
+                        "on-primary": "#2c3400",
+                        "outline": "#909378",
+                        "surface-container": "#1d2021",
+                        "background": "#111415",
+                        "on-secondary": "#002e69",
+                        "inverse-surface": "#e1e3e4",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "surface-container-lowest": "#0c0f10",
+                        "primary-container": "#d2f000",
+                        "primary": "#ffffff",
+                        "on-tertiary-fixed-variant": "#474646",
+                        "surface-container-highest": "#323536",
+                        "on-background": "#e1e3e4",
+                        "on-secondary-fixed-variant": "#004493",
+                        "on-secondary-fixed": "#001a41",
+                        "surface-dim": "#111415"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "12px",
+                        "xs": "4px",
+                        "container_margin": "16px",
+                        "unit": "8px",
+                        "2xl": "48px",
+                        "3xl": "64px",
+                        "xl": "32px",
+                        "lg": "24px",
+                        "md": "16px",
+                        "sm": "8px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Inter"],
+                        "label-sm": ["JetBrains Mono"],
+                        "body-lg": ["Inter"],
+                        "label-md": ["JetBrains Mono"],
+                        "headline-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "display-lg-mobile": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "display-lg-mobile": ["36px", {"lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "800"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        @keyframes pulse-ring {
+            0% { transform: scale(0.33); opacity: 0; }
+            50% { opacity: 0.2; }
+            100% { transform: scale(1.1); opacity: 0; }
+        }
+        @keyframes track-line {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+        .pulse-effect {
+            animation: pulse-ring 3s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        .scanner-line {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #d2f000, transparent);
+            box-shadow: 0 0 15px #d2f000;
+            position: absolute;
+            width: 100%;
+            top: 0;
+            left: 0;
+            animation: track-line 4s linear infinite;
+            opacity: 0.15;
+        }
+        .corner-bracket {
+            width: 20px;
+            height: 20px;
+            border-color: #d2f000;
+            opacity: 0.3;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md overflow-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- Splash Screen Canvas -->
+<main class="relative h-screen w-full flex flex-col items-center justify-center bg-surface overflow-hidden">
+<!-- Background Tech Layer -->
+<div class="absolute inset-0 z-0">
+<!-- Animated Scan Line -->
+<div class="scanner-line"></div>
+<!-- Radial Pulse Centers -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<div class="pulse-effect w-[400px] h-[400px] rounded-full border border-primary-container absolute"></div>
+<div class="pulse-effect w-[600px] h-[600px] rounded-full border border-primary-container absolute [animation-delay:1s]"></div>
+<div class="pulse-effect w-[800px] h-[800px] rounded-full border border-primary-container absolute [animation-delay:2s]"></div>
+</div>
+<!-- Geometric Grid Pattern (Subtle) -->
+<div class="absolute inset-0 opacity-[0.03]" style="background-image: linear-gradient(#909378 1px, transparent 1px), linear-gradient(90deg, #909378 1px, transparent 1px); background-size: 40px 40px;"></div>
+</div>
+<!-- Decorative Precision UI Brackets -->
+<div class="absolute top-12 left-12 corner-bracket border-l-2 border-t-2"></div>
+<div class="absolute top-12 right-12 corner-bracket border-r-2 border-t-2"></div>
+<div class="absolute bottom-12 left-12 corner-bracket border-l-2 border-b-2"></div>
+<div class="absolute bottom-12 right-12 corner-bracket border-r-2 border-b-2"></div>
+<!-- Central Branding Container -->
+<div class="relative z-10 flex flex-col items-center space-y-md">
+<!-- Laboratory Iconography -->
+<div class="mb-sm opacity-90">
+<span class="material-symbols-outlined text-[64px] text-primary-container leading-none" style="font-variation-settings: 'wght' 200;">
+                    biotech
+                </span>
+</div>
+<!-- Main Title -->
+<h1 class="font-headline-lg text-[40px] md:text-headline-lg tracking-widest text-primary-container text-center animate-pulse">
+                EKKOU
+            </h1>
+<!-- Subtitle/Mantra -->
+<p class="font-label-md text-label-md text-on-surface-variant tracking-[0.2em] uppercase">
+                Analytical Velocity
+            </p>
+</div>
+<!-- Footer Loading & AI Branding -->
+<div class="absolute bottom-12 left-0 w-full px-container_margin flex flex-col items-center space-y-lg z-10">
+<!-- Sleek Loading Bar Container -->
+<div class="w-full max-w-xs h-[1px] bg-outline-variant/30 relative overflow-hidden">
+<div class="absolute h-full bg-primary-container transition-all duration-300 ease-out" id="loading-progress" style="width: 0%"></div>
+</div>
+<!-- Meta Data Labels -->
+<div class="flex justify-between w-full max-w-xs">
+<span class="font-label-sm text-label-sm text-primary-container flex items-center gap-xs">
+<span class="material-symbols-outlined text-[14px]">auto_awesome</span>
+                    POWERED BY EKKOU AI
+                </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant" id="loading-percent">00%</span>
+</div>
+</div>
+<!-- Atmospheric Video Overlay (Optional visual texture) -->
+<div class="absolute inset-0 pointer-events-none opacity-20 mix-blend-overlay">
+<div class="w-full h-full bg-gradient-to-tr from-surface via-transparent to-primary-container/10"></div>
+</div>
+</main>
+<script>
+        // Simulate Loading Progress
+        const progressBar = document.getElementById('loading-progress');
+        const percentLabel = document.getElementById('loading-percent');
+        let progress = 0;
+
+        const interval = setInterval(() => {
+            progress += Math.random() * 15;
+            if (progress >= 100) {
+                progress = 100;
+                clearInterval(interval);
+                
+                // Final interaction trigger after completion
+                setTimeout(() => {
+                    document.body.style.opacity = '0';
+                    document.body.style.transition = 'opacity 0.8s ease-in-out';
+                }, 800);
+            }
+            
+            progressBar.style.width = `${progress}%`;
+            percentLabel.textContent = `${Math.floor(progress).toString().padStart(2, '0')}%`;
+        }, 300);
+
+        // Subtle parallax movement based on mouse
+        document.addEventListener('mousemove', (e) => {
+            const moveX = (e.clientX - window.innerWidth / 2) / 50;
+            const moveY = (e.clientY - window.innerHeight / 2) / 50;
+            const branding = document.querySelector('.relative.z-10');
+            if(branding) branding.style.transform = `translate(${moveX}px, ${moveY}px)`;
+        });
+    </script>
+</body></html>

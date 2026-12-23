@@ -1,0 +1,241 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Login | ELITE PERFORMANCE LAB</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "secondary-container": "#4b8eff",
+                    "surface-variant": "#323536",
+                    "surface-container-high": "#282a2b",
+                    "inverse-primary": "#576500",
+                    "on-primary-fixed-variant": "#414c00",
+                    "on-primary-fixed": "#191e00",
+                    "tertiary": "#ffffff",
+                    "primary-fixed-dim": "#b8d300",
+                    "error": "#ffb4ab",
+                    "surface-container-low": "#191c1d",
+                    "surface": "#111415",
+                    "on-primary-container": "#5d6b00",
+                    "on-secondary-container": "#00285c",
+                    "on-error": "#690005",
+                    "outline-variant": "#454932",
+                    "on-error-container": "#ffdad6",
+                    "tertiary-fixed": "#e5e2e1",
+                    "on-tertiary-fixed": "#1c1b1b",
+                    "on-tertiary": "#313030",
+                    "surface-tint": "#b8d300",
+                    "tertiary-container": "#e5e2e1",
+                    "error-container": "#93000a",
+                    "on-surface-variant": "#c6c9ab",
+                    "secondary-fixed": "#d8e2ff",
+                    "on-surface": "#e1e3e4",
+                    "inverse-on-surface": "#2e3132",
+                    "secondary": "#adc6ff",
+                    "on-tertiary-container": "#656464",
+                    "primary-fixed": "#d2f000",
+                    "tertiary-fixed-dim": "#c8c6c5",
+                    "surface-bright": "#373a3b",
+                    "on-primary": "#2c3400",
+                    "outline": "#909378",
+                    "surface-container": "#1d2021",
+                    "background": "#111415",
+                    "on-secondary": "#002e69",
+                    "inverse-surface": "#e1e3e4",
+                    "secondary-fixed-dim": "#adc6ff",
+                    "surface-container-lowest": "#0c0f10",
+                    "primary-container": "#d2f000",
+                    "primary": "#ffffff",
+                    "on-tertiary-fixed-variant": "#474646",
+                    "surface-container-highest": "#323536",
+                    "on-background": "#e1e3e4",
+                    "on-secondary-fixed-variant": "#004493",
+                    "on-secondary-fixed": "#001a41",
+                    "surface-dim": "#111415"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gutter": "12px",
+                    "xs": "4px",
+                    "container_margin": "16px",
+                    "unit": "8px",
+                    "2xl": "48px",
+                    "3xl": "64px",
+                    "xl": "32px",
+                    "lg": "24px",
+                    "md": "16px",
+                    "sm": "8px"
+            },
+            "fontFamily": {
+                    "body-md": ["Inter"],
+                    "label-sm": ["JetBrains Mono"],
+                    "body-lg": ["Inter"],
+                    "label-md": ["JetBrains Mono"],
+                    "headline-md": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "display-lg-mobile": ["Inter"]
+            },
+            "fontSize": {
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "display-lg-mobile": ["36px", {"lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "800"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+      body {
+        background-color: #111415;
+        color: #e1e3e4;
+        -webkit-font-smoothing: antialiased;
+      }
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 200, 'GRAD' 0, 'opsz' 24;
+        font-size: 20px;
+      }
+      .glass-card {
+        background: rgba(18, 18, 18, 0.6);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .glow-border:focus-within {
+        border-color: #d2f000;
+        box-shadow: 0 0 15px rgba(210, 240, 0, 0.1);
+      }
+      .bg-grid {
+        background-image: linear-gradient(rgba(210, 240, 0, 0.03) 1px, transparent 1px),
+                          linear-gradient(90deg, rgba(210, 240, 0, 0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+      }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-body-md overflow-x-hidden bg-grid">
+<!-- Top Navigation Anchor (Manual Suppression of Nav Items for Transactional Page) -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-container_margin h-16 border-b border-outline-variant/20 bg-surface/50 backdrop-blur-md">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary-container" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<h1 class="font-headline-md text-headline-md font-bold tracking-tighter text-primary">EkkoU</h1>
+</div>
+<div class="hidden md:flex gap-md">
+<span class="font-label-md text-label-md text-on-surface-variant cursor-pointer hover:text-primary transition-colors">Privacy</span>
+<span class="font-label-md text-label-md text-on-surface-variant cursor-pointer hover:text-primary transition-colors">Terms</span>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow flex items-center justify-center px-container_margin pt-24 pb-12 relative">
+<!-- Ambient Atmospheric Element -->
+<div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-primary-container/5 rounded-full blur-[120px] pointer-events-none"></div>
+<div class="w-full max-w-md z-10">
+<!-- Header Section -->
+<div class="mb-xl text-center md:text-left">
+<h2 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg tracking-tighter mb-xs">Welcome Back</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Synchronize your metrics to resume elite training.</p>
+</div>
+<!-- Login Form -->
+<div class="glass-card p-lg rounded-xl shadow-2xl relative overflow-hidden group">
+<!-- AI Scan Motif Border -->
+<div class="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary-container/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+<form class="space-y-lg" onsubmit="event.preventDefault();">
+<!-- Email Field -->
+<div class="space-y-xs">
+<label class="font-label-md text-label-md text-on-surface-variant ml-xs">ATHLETE IDENTIFIER</label>
+<div class="relative flex items-center glow-border border border-outline-variant/40 rounded-lg bg-surface-container-lowest transition-all">
+<span class="material-symbols-outlined absolute left-md text-on-surface-variant">person</span>
+<input class="w-full bg-transparent border-none focus:ring-0 text-on-surface font-body-md pl-12 pr-md py-md placeholder:text-on-surface-variant/30" placeholder="email@performance.lab" type="email">
+</div>
+</div>
+<!-- Password Field -->
+<div class="space-y-xs">
+<div class="flex justify-between items-center px-xs">
+<label class="font-label-md text-label-md text-on-surface-variant">SECURE ACCESS KEY</label>
+<a class="font-label-sm text-label-sm text-primary-container hover:underline" href="#">Forgot Access?</a>
+</div>
+<div class="relative flex items-center glow-border border border-outline-variant/40 rounded-lg bg-surface-container-lowest transition-all">
+<span class="material-symbols-outlined absolute left-md text-on-surface-variant">lock</span>
+<input class="w-full bg-transparent border-none focus:ring-0 text-on-surface font-body-md pl-12 pr-md py-md placeholder:text-on-surface-variant/30" placeholder="••••••••" type="password">
+</div>
+</div>
+<!-- Login Button -->
+<button class="w-full py-lg bg-primary-container text-on-primary-fixed font-headline-md text-headline-md rounded-lg flex items-center justify-center gap-sm transition-all duration-200 active:scale-95 hover:brightness-110 shadow-[0_0_20px_rgba(210,240,0,0.2)]">
+                        Initialize Session
+                        <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</form>
+<!-- Divider -->
+<div class="my-xl flex items-center gap-md">
+<div class="h-[1px] flex-grow bg-outline-variant/30"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant/50">FEDERATED IDENTITY</span>
+<div class="h-[1px] flex-grow bg-outline-variant/30"></div>
+</div>
+<!-- Social Logins -->
+<div class="grid grid-cols-2 gap-md">
+<button class="flex items-center justify-center gap-sm py-md border border-outline-variant/40 rounded-lg font-label-md text-label-md hover:bg-surface-variant transition-colors group">
+<svg class="w-5 h-5" viewBox="0 0 24 24">
+<path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="currentColor"></path>
+<path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="currentColor"></path>
+<path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="currentColor"></path>
+<path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="currentColor"></path>
+</svg>
+                        Google
+                    </button>
+<button class="flex items-center justify-center gap-sm py-md border border-outline-variant/40 rounded-lg font-label-md text-label-md hover:bg-surface-variant transition-colors group">
+<svg class="w-5 h-5" viewBox="0 0 24 24">
+<path d="M17.05 20.28c-.96.95-2.04 1.43-3.24 1.43-1.19 0-2.23-.46-3.13-1.37-1.03-1.04-1.55-2.31-1.55-3.8s.52-2.77 1.55-3.81c.9-.91 1.94-1.37 3.13-1.37 1.2 0 2.28.48 3.24 1.43l1.83-1.83c-1.37-1.37-3.04-2.06-5.02-2.06-2.83 0-5.23 1-7.21 2.99S4 16.59 4 19.42s1.02 5.43 3.01 7.42S11.66 29.83 14.49 29.83c1.98 0 3.65-.69 5.02-2.06l-2.46-7.49zM19.42 1.42C17.44 3.4 16.44 5.8 16.44 8.63s1 5.23 2.98 7.21 4.38 2.97 7.21 2.97 5.23-.99 7.21-2.97 2.98-4.38 2.98-7.21-1-5.23-2.98-7.21-4.38-2.99-7.21-2.99-5.23 1-7.21 2.99z" fill="currentColor"></path>
+</svg>
+                        Apple
+                    </button>
+</div>
+</div>
+<!-- Footer Message -->
+<p class="mt-xl text-center font-body-md text-body-md text-on-surface-variant">
+                Don't have an athlete profile? 
+                <a class="text-primary-container font-bold hover:underline" href="#">Apply for Entry</a>
+</p>
+</div>
+</main>
+<!-- Side Decoration (Visual Anchor) -->
+<div class="fixed right-0 top-0 h-full w-[1px] bg-gradient-to-b from-transparent via-outline-variant/30 to-transparent hidden xl:block"></div>
+<div class="fixed right-12 bottom-12 rotate-90 origin-right pointer-events-none hidden lg:block">
+<span class="font-label-sm text-label-sm text-on-surface-variant/20 tracking-[0.5em] uppercase">Status: System Operational // 0xAF429</span>
+</div>
+<!-- Micro-interaction Script -->
+<script>
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('focus', () => {
+                input.parentElement.style.borderColor = '#d2f000';
+            });
+            input.addEventListener('blur', () => {
+                input.parentElement.style.borderColor = 'rgba(144, 147, 120, 0.4)';
+            });
+        });
+
+        // Simple parallax for the ambient glow
+        document.addEventListener('mousemove', (e) => {
+            const glow = document.querySelector('.absolute.top-1\\/4');
+            const x = (e.clientX - window.innerWidth / 2) / 50;
+            const y = (e.clientY - window.innerHeight / 2) / 50;
+            glow.style.transform = `translate(calc(-50% + ${x}px), ${y}px)`;
+        });
+    </script>
+
+
+</body></html>

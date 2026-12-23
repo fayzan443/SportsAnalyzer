@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080, height=1920">
+  <title>EkkoU Play Screenshot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0e1214;
+      --surface: #1a2024;
+      --surface2: #222a2f;
+      --text: #f2f4f5;
+      --muted: #9aa5ab;
+      --lime: #d2f000;
+      --lime-ink: #1c2400;
+      --blue: #4b9bff;
+      --orange: #ff9f43;
+      --teal: #2dd4bf;
+      --violet: #a78bfa;
+      --border: rgba(138, 147, 152, 0.26);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      font-family: "DM Sans", system-ui, sans-serif;
+      background: #050708;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    .shot {
+      width: 1080px;
+      height: 1920px;
+      display: none;
+      flex-direction: column;
+      background:
+        radial-gradient(920px 540px at 18% -5%, rgba(210,240,0,0.16), transparent 58%),
+        radial-gradient(720px 500px at 100% 12%, rgba(75,155,255,0.14), transparent 52%),
+        radial-gradient(600px 400px at 50% 100%, rgba(45,212,191,0.06), transparent 55%),
+        #050708;
+    }
+    .shot.active { display: flex; }
+
+    .caption {
+      padding: 64px 72px 28px;
+      text-align: center;
+    }
+    .caption .eyebrow {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--lime);
+      margin-bottom: 16px;
+      font-weight: 700;
+    }
+    .caption h1 {
+      font-size: 52px;
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .device {
+      flex: 1;
+      margin: 8px 88px 64px;
+      border-radius: 52px;
+      background: var(--bg);
+      border: 2px solid rgba(210,240,0,0.28);
+      box-shadow:
+        0 40px 100px rgba(0,0,0,0.6),
+        0 0 0 10px rgba(255,255,255,0.03),
+        inset 0 0 0 1px rgba(255,255,255,0.04);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .device::before {
+      content: "";
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 180px;
+      height: 28px;
+      background: #050708;
+      border-radius: 20px;
+      z-index: 5;
+    }
+
+    .status {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 40px 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--muted);
+      position: relative;
+      z-index: 4;
+    }
+
+    .app {
+      flex: 1;
+      padding: 12px 32px 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .nav {
+      height: 96px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: linear-gradient(180deg, #161c20, #12181b);
+      padding: 12px 10px 20px;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .nav-item.active { color: var(--lime); }
+    .nav-dot {
+      width: 44px;
+      height: 34px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+    .nav-item.active .nav-dot { background: rgba(210,240,0,0.18); }
+
+    .hello { color: var(--muted); font-size: 22px; font-weight: 600; }
+    .name { font-size: 42px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+
+    .btn {
+      height: 70px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #e8ff4d, var(--lime));
+      color: var(--lime-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      font-size: 21px;
+      letter-spacing: 0.08em;
+      box-shadow: 0 12px 32px rgba(210,240,0,0.3);
+      flex-shrink: 0;
+    }
+
+    .card {
+      background: rgba(26,32,36,0.96);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+    }
+    .card.tint-lime { border-color: rgba(210,240,0,0.42); background: rgba(210,240,0,0.07); }
+    .card.tint-blue { border-color: rgba(75,155,255,0.42); background: rgba(75,155,255,0.08); }
+    .card.tint-orange { border-color: rgba(255,159,67,0.42); background: rgba(255,159,67,0.08); }
+    .card.tint-teal { border-color: rgba(45,212,191,0.42); background: rgba(45,212,191,0.08); }
+    .card.tint-violet { border-color: rgba(167,139,250,0.42); background: rgba(167,139,250,0.08); }
+
+    .row { display: flex; gap: 14px; }
+    .row > * { flex: 1; min-width: 0; }
+
+    .label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--lime);
+      margin-bottom: 8px;
+    }
+    .muted { color: var(--muted); }
+
+    .score-wrap { display: flex; gap: 20px; align-items: center; }
+    .ring {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, var(--surface) 58%, transparent 59%),
+        conic-gradient(var(--lime) 0 72%, #2a3033 72% 100%);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .ring span { font-size: 46px; font-weight: 800; letter-spacing: -0.03em; }
+
+    .stat-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .stat-value { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 16px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--lime);
+      margin: 2px 0;
+    }
+    .section-title i {
+      width: 6px;
+      height: 16px;
+      border-radius: 2px;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .report-row {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 18px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .badge {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .sources {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .source {
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 18px 12px;
+      text-align: center;
+    }
+    .source .ico {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .source strong {
+      display: block;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .source span {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .slot {
+      border: 1.5px dashed rgba(210,240,0,0.35);
+      border-radius: 20px;
+      padding: 20px 22px;
+      background: rgba(26,32,36,0.92);
+    }
+    .slot.ready {
+      border-style: solid;
+      border-color: rgba(210,240,0,0.5);
+      background: rgba(210,240,0,0.06);
+    }
+    .slot h3 { font-size: 24px; margin-bottom: 10px; font-weight: 700; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(210,240,0,0.14);
+      color: var(--lime);
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      height: 400px;
+      flex-shrink: 0;
+    }
+    .pane {
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 50% 70%, rgba(210,240,0,0.08), transparent 55%),
+        #06090b;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .pane.ref {
+      background:
+        radial-gradient(circle at 50% 70%, rgba(75,155,255,0.1), transparent 55%),
+        #06090b;
+    }
+    .pane .tag {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 2;
+      background: rgba(0,0,0,0.7);
+      border: 1px solid rgba(210,240,0,0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .pose {
+      position: absolute;
+      inset: 16% 18% 10%;
+    }
+    .pose svg { width: 100%; height: 100%; }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 4px 2px;
+    }
+    .play {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: var(--lime); color: var(--lime-ink);
+      display: grid; place-items: center; font-size: 20px; font-weight: 800;
+      flex-shrink: 0;
+    }
+    .bar {
+      flex: 1; height: 8px; border-radius: 999px; background: #2a3033;
+      position: relative;
+    }
+    .bar::after {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 38%;
+      border-radius: inherit; background: var(--lime);
+    }
+
+    .joint {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px;
+      font-size: 22px;
+    }
+    .meter {
+      height: 10px; border-radius: 999px; background: #2a3033; margin-top: 10px; overflow: hidden;
+    }
+    .meter > span { display: block; height: 100%; border-radius: inherit; }
+
+    .chart {
+      height: 200px; border-radius: 18px; border: 1px solid rgba(75,155,255,0.35);
+      background:
+        linear-gradient(180deg, rgba(75,155,255,0.14), transparent 72%),
+        var(--surface);
+      position: relative; overflow: hidden;
+      padding: 12px 8px 8px;
+    }
+    .chart svg { width: 100%; height: 100%; display: block; }
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 20px; border-radius: 16px;
+      border: 1px solid var(--border); background: var(--surface);
+    }
+
+    .spacer { flex: 1; min-height: 4px; }
+  </style>
+</head>
+<body>
+  <!-- 1 HOME -->
+  <section class="shot active" id="home">
+    <div class="caption">
+      <div class="eyebrow">EkkoU · Home</div>
+      <h1>Start every session with clear goals</h1>
+    </div>
+    <div class="device">
+      <div class="status"><span>9:41</span><span>●●● 5G</span></div>
+      <div class="app">
+        <div>
+          <div class="hello">Welcome back,</div>
+          <div class="name">Alex</div>
+        </div>
+        <div class="btn">＋  NEW ANALYSIS</div>
+        <div class="card tint-lime">
+          <div class="score-wrap">
+            <div class="ring"><span>72</span></div>
+            <div>
+              <div class="label">Performance index</div>
+              <div style="font-size:22px;font-weight:700;margin-bottom:6px;">8 analyses completed</div>
+              <div class="muted" style="font-size:18px;line-height:1.4;">Focus on left knee bend to match the player.</div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="card tint-orange">
+            <div class="stat-label" style="color:var(--orange);">Streak</div>
+            <div class="stat-value">3 days</div>
+          </div>
+          <div class="card tint-blue">
+            <div class="stat-label" style="color:var(--blue);">This week</div>
+            <div class="stat-value">2 / 3</div>
+          </div>
+        </div>
+        <div class="section-title"><i></i> Latest reports</div>
+        <div class="report-row" style="border-color:rgba(75,155,255,0.4);">
+          <div class="badge" style="background:rgba(75,155,255,0.18);color:var(--blue);">78</div>
+          <div style="flex:1;">
+            <div style="font-size:22px;font-weight:700;">Basketball · Jump shot</div>
+            <div class="muted" style="font-size:17px;">22 Sep 2026</div>
+          </div>
+          <div style="color:var(--blue);font-size:26px;font-weight:700;">›</div>
+        </div>
+        <div class="report-row" style="border-color:rgba(210,240,0,0.35);">
+          <div class="badge" style="background:rgba(210,240,0,0.18);color:var(--lime);">84</div>
+          <div style="flex:1;">
+            <div style="font-size:22px;font-weight:700;">Cricket · Cover drive</div>
+            <div class="muted" style="font-size:17px;">20 Sep 2026</div>
+          </div>
+          <div style="color:var(--lime);font-size:26px;font-weight:700;">›</div>
+        </div>
+      </div>
+      <div class="nav">
+        <div class="nav-item active"><div class="nav-dot">⌂</div>Home</div>
+        <div class="nav-item"><div class="nav-dot">◫</div>Analysis</div>
+        <div class="nav-item"><div class="nav-dot">◉</div>Record</div>
+        <div class="nav-item"><div class="nav-dot">▦</div>Reports</div>
+        <div class="nav-item"><div class="nav-dot">☺</div>Profile</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 UPLOAD -->
+  <section class="shot" id="upload">
+    <div class="caption">
+      <div class="eyebrow">Compare in minutes</div>
+      <h1>Add your clip and a player reference</h1>
+    </div>
+    <div class="device">
+      <div class="status"><span>9:41</span><span>●●● 5G</span></div>
+      <div class="app">
+        <div>
+          <div class="name" style="font-size:38px;">Add videos</div>
+          <div class="muted" style="font-size:20px;margin-top:6px;">Gallery · Record · Previous upload</div>
+        </div>
+        <div class="sources">
+          <div class="source">
+            <div class="ico" style="background:rgba(210,240,0,0.14);color:var(--lime);">▣</div>
+            <strong>Gallery</strong>
+            <span>Pick a clip</span>
+          </div>
+          <div class="source">
+            <div class="ico" style="background:rgba(75,155,255,0.14);color:var(--blue);">◉</div>
+            <strong>Record</strong>
+            <span>Shoot now</span>
+          </div>
+          <div class="source">
+            <div class="ico" style="background:rgba(45,212,191,0.14);color:var(--teal);">↺</div>
+            <strong>Previous</strong>
+            <span>Reuse upload</span>
+          </div>
+        </div>
+        <div class="slot ready">
+          <div class="label">1 · Your video</div>
+          <h3>my-jumpshot.mp4</h3>
+          <div class="pill">✓ Ready</div>
+        </div>
+        <div class="slot ready" style="border-color:rgba(75,155,255,0.5);background:rgba(75,155,255,0.07);">
+          <div class="label" style="color:var(--blue);">2 · Player reference</div>
+          <h3>pro-reference.mp4</h3>
+          <div class="pill" style="background:rgba(75,155,255,0.14);color:var(--blue);">✓ Ready</div>
+        </div>
+        <div class="card">
+          <div class="muted" style="font-size:19px;line-height:1.45;">Upload any player clip from your phone — no pro library required.</div>
+        </div>
+        <div class="spacer"></div>
+        <div class="btn">CONTINUE  →</div>
+      </div>
+      <div class="nav">
+        <div class="nav-item"><div class="nav-dot">⌂</div>Home</div>
+        <div class="nav-item active"><div class="nav-dot">◫</div>Analysis</div>
+        <div class="nav-item"><div class="nav-dot">◉</div>Record</div>
+        <div class="nav-item"><div class="nav-dot">▦</div>Reports</div>
+        <div class="nav-item"><div class="nav-dot">☺</div>Profile</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 COMPARE -->
+  <section class="shot" id="compare">
+    <div class="caption">
+      <div class="eyebrow">Pose sync</div>
+      <h1>Watch you vs the player, side by side</h1>
+    </div>
+    <div class="device">
+      <div class="status"><span>9:41</span><span>●●● 5G</span></div>
+      <div class="app">
+        <div>
+          <div class="name" style="font-size:34px;">Watch you vs the player</div>
+          <div class="muted" style="font-size:18px;margin-top:4px;">Green = close · Orange = fix this</div>
+        </div>
+        <div class="row" style="gap:10px;">
+          <div class="pill">Side by side</div>
+          <div class="pill" style="background:#2a3033;color:var(--muted);">Overlay</div>
+          <div class="pill" style="background:rgba(45,212,191,0.14);color:var(--teal);">Synced</div>
+        </div>
+        <div class="compare">
+          <div class="pane">
+            <div class="tag">You</div>
+            <div class="pose">
+              <svg viewBox="0 0 120 200" fill="none">
+                <circle cx="60" cy="28" r="12" stroke="#d2f000" stroke-width="4"/>
+                <path d="M60 40 L60 95 M60 52 L32 78 M60 52 L88 72 M60 95 L38 150 M60 95 L82 148" stroke="#d2f000" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="32" cy="78" r="4" fill="#d2f000"/><circle cx="88" cy="72" r="4" fill="#d2f000"/>
+                <circle cx="38" cy="150" r="4" fill="#d2f000"/><circle cx="82" cy="148" r="4" fill="#d2f000"/>
+              </svg>
+            </div>
+          </div>
+          <div class="pane ref">
+            <div class="tag" style="border-color:rgba(75,155,255,0.45);">Player</div>
+            <div class="pose">
+              <svg viewBox="0 0 120 200" fill="none">
+                <circle cx="60" cy="28" r="12" stroke="#4b9bff" stroke-width="4"/>
+                <path d="M60 40 L60 95 M60 52 L28 82 M60 52 L92 68 M60 95 L42 152 M60 95 L78 150" stroke="#4b9bff" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="28" cy="82" r="4" fill="#4b9bff"/><circle cx="92" cy="68" r="4" fill="#4b9bff"/>
+                <circle cx="42" cy="152" r="4" fill="#4b9bff"/><circle cx="78" cy="150" r="4" fill="#4b9bff"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="play">▶</div>
+          <div class="bar"></div>
+          <div class="muted" style="font-size:17px;font-family:JetBrains Mono,monospace;font-weight:700;">0:04 / 0:12</div>
+        </div>
+        <div class="row">
+          <div class="card tint-lime" style="padding:16px;">
+            <div class="stat-label" style="color:var(--lime);">Left knee</div>
+            <div style="font-size:26px;font-weight:800;">82% match</div>
+          </div>
+          <div class="card tint-orange" style="padding:16px;">
+            <div class="stat-label" style="color:var(--orange);">Right elbow</div>
+            <div style="font-size:26px;font-weight:800;">61% match</div>
+          </div>
+        </div>
+      </div>
+      <div class="nav">
+        <div class="nav-item"><div class="nav-dot">⌂</div>Home</div>
+        <div class="nav-item active"><div class="nav-dot">◫</div>Analysis</div>
+        <div class="nav-item"><div class="nav-dot">◉</div>Record</div>
+        <div class="nav-item"><div class="nav-dot">▦</div>Reports</div>
+        <div class="nav-item"><div class="nav-dot">☺</div>Profile</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 REPORT -->
+  <section class="shot" id="report">
+    <div class="caption">
+      <div class="eyebrow">Coaching report</div>
+      <h1>Real differences you can act on</h1>
+    </div>
+    <div class="device">
+      <div class="status"><span>9:41</span><span>●●● 5G</span></div>
+      <div class="app">
+        <div class="name" style="font-size:34px;">Your Report</div>
+        <div class="card tint-blue" style="text-align:center;padding:24px;">
+          <div class="ring" style="margin:0 auto 12px;background:radial-gradient(circle at center,var(--surface) 58%,transparent 59%),conic-gradient(var(--blue) 0 78%,#2a3033 78% 100%);"><span>78</span></div>
+          <div style="font-size:30px;font-weight:800;color:var(--blue);">Good</div>
+          <div class="muted" style="font-size:18px;margin-top:6px;line-height:1.4;">Solid start. Gaps below show exactly what to fix.</div>
+        </div>
+        <div class="section-title" style="color:var(--blue);"><i></i> You vs the player</div>
+        <div class="card">
+          <div class="joint"><strong>Left Knee</strong><span style="color:var(--orange);font-weight:800;">62% match</span></div>
+          <div class="muted" style="font-size:17px;">You 98° · Player 118° · Gap −20°</div>
+          <div class="meter"><span style="width:62%;background:var(--orange);"></span></div>
+        </div>
+        <div class="card">
+          <div class="joint"><strong>Right Elbow</strong><span style="color:var(--lime);font-weight:800;">81% match</span></div>
+          <div class="muted" style="font-size:17px;">You 142° · Player 138° · Gap +4°</div>
+          <div class="meter"><span style="width:81%;background:var(--lime);"></span></div>
+        </div>
+        <div class="card tint-lime">
+          <div class="label">Coach notes</div>
+          <div style="font-size:19px;line-height:1.45;">Bend your left knee a bit more to match the player’s landing position.</div>
+        </div>
+      </div>
+      <div class="nav">
+        <div class="nav-item"><div class="nav-dot">⌂</div>Home</div>
+        <div class="nav-item"><div class="nav-dot">◫</div>Analysis</div>
+        <div class="nav-item"><div class="nav-dot">◉</div>Record</div>
+        <div class="nav-item active"><div class="nav-dot">▦</div>Reports</div>
+        <div class="nav-item"><div class="nav-dot">☺</div>Profile</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 PROGRESS -->
+  <section class="shot" id="progress">
+    <div class="caption">
+      <div class="eyebrow">Progress</div>
+      <h1>See your improvement over time</h1>
+    </div>
+    <div class="device">
+      <div class="status"><span>9:41</span><span>●●● 5G</span></div>
+      <div class="app">
+        <div>
+          <div class="name" style="font-size:38px;">Progress</div>
+          <div class="label" style="color:var(--teal);margin-top:6px;">Track your athletic evolution</div>
+        </div>
+        <div class="row">
+          <div class="card tint-lime">
+            <div class="stat-label" style="color:var(--lime);">Weekly</div>
+            <div class="stat-value">+4.2</div>
+          </div>
+          <div class="card tint-blue">
+            <div class="stat-label" style="color:var(--blue);">Monthly avg</div>
+            <div class="stat-value">71</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="card tint-violet">
+            <div class="stat-label" style="color:var(--violet);">Sessions</div>
+            <div class="stat-value">2 / 3</div>
+          </div>
+          <div class="card tint-orange">
+            <div class="stat-label" style="color:var(--orange);">Streak</div>
+            <div class="stat-value">3 days</div>
+          </div>
+        </div>
+        <div class="section-title" style="color:var(--blue);"><i></i> Score trend</div>
+        <div class="chart">
+          <svg viewBox="0 0 400 160" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4b9bff" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#4b9bff" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <polygon fill="url(#g)" points="20,140 80,118 140,126 200,88 260,96 320,58 380,46 380,160 20,160"/>
+            <polyline fill="none" stroke="#4b9bff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="20,140 80,118 140,126 200,88 260,96 320,58 380,46"/>
+            <circle cx="380" cy="46" r="7" fill="#4b9bff"/>
+          </svg>
+        </div>
+        <div class="list-item" style="border-color:rgba(75,155,255,0.35);">
+          <span class="muted" style="font-size:19px;">22 Sep · Jump shot</span>
+          <span style="font-size:26px;font-weight:800;color:var(--blue);">78</span>
+        </div>
+        <div class="list-item" style="border-color:rgba(210,240,0,0.35);">
+          <span class="muted" style="font-size:19px;">20 Sep · Cover drive</span>
+          <span style="font-size:26px;font-weight:800;color:var(--lime);">84</span>
+        </div>
+      </div>
+      <div class="nav">
+        <div class="nav-item"><div class="nav-dot">⌂</div>Home</div>
+        <div class="nav-item"><div class="nav-dot">◫</div>Analysis</div>
+        <div class="nav-item"><div class="nav-dot">◉</div>Record</div>
+        <div class="nav-item active"><div class="nav-dot">▦</div>Reports</div>
+        <div class="nav-item"><div class="nav-dot">☺</div>Profile</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURE GRAPHIC -->
+  <section class="shot" id="feature" style="width:1024px;height:500px;background:
+    radial-gradient(640px 320px at 12% 40%, rgba(210,240,0,0.2), transparent 60%),
+    radial-gradient(520px 300px at 92% 55%, rgba(75,155,255,0.18), transparent 55%),
+    #0a0e10;">
+    <div style="display:flex;width:100%;height:100%;align-items:center;padding:44px 52px;gap:36px;">
+      <div style="flex:1.15;">
+        <div style="font-family:JetBrains Mono,monospace;color:var(--lime);letter-spacing:0.14em;font-weight:700;font-size:15px;margin-bottom:14px;">AI SPORTS COACHING</div>
+        <div style="font-size:68px;font-weight:800;letter-spacing:-0.04em;line-height:0.95;margin-bottom:16px;">Ekko<span style="color:var(--lime);">U</span></div>
+        <div style="font-size:28px;font-weight:700;margin-bottom:10px;letter-spacing:-0.02em;">Compare your form to the pros.</div>
+        <div style="color:var(--muted);font-size:18px;line-height:1.45;max-width:440px;">Pose analysis · Ekko Score · Clear coaching tips</div>
+      </div>
+      <div style="width:330px;height:390px;border-radius:36px;border:2px solid rgba(210,240,0,0.3);background:var(--bg);padding:22px;box-shadow:0 24px 60px rgba(0,0,0,0.5);display:flex;flex-direction:column;gap:12px;">
+        <div style="font-size:14px;color:var(--muted);">Welcome back,</div>
+        <div style="font-size:28px;font-weight:800;letter-spacing:-0.02em;">Alex</div>
+        <div style="height:48px;border-radius:14px;background:linear-gradient(180deg,#e8ff4d,var(--lime));color:var(--lime-ink);display:flex;align-items:center;justify-content:center;font-family:JetBrains Mono,monospace;font-weight:700;letter-spacing:0.06em;">NEW ANALYSIS</div>
+        <div style="display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;border:1px solid rgba(210,240,0,0.4);background:rgba(210,240,0,0.07);">
+          <div style="width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at center,var(--surface) 58%,transparent 59%),conic-gradient(var(--lime) 0 72%,#2a3033 72% 100%);display:grid;place-items:center;font-size:26px;font-weight:800;">72</div>
+          <div>
+            <div style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--lime);font-weight:700;letter-spacing:0.08em;">PERFORMANCE</div>
+            <div style="font-size:16px;font-weight:700;margin-top:4px;">8 analyses</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <div style="flex:1;padding:12px;border-radius:14px;border:1px solid rgba(255,159,67,0.4);background:rgba(255,159,67,0.08);">
+            <div style="font-size:12px;color:var(--orange);font-weight:700;">STREAK</div>
+            <div style="font-size:20px;font-weight:800;">3d</div>
+          </div>
+          <div style="flex:1;padding:12px;border-radius:14px;border:1px solid rgba(75,155,255,0.4);background:rgba(75,155,255,0.08);">
+            <div style="font-size:12px;color:var(--blue);font-weight:700;">WEEK</div>
+            <div style="font-size:20px;font-weight:800;">2/3</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const id = new URLSearchParams(location.search).get('screen') || 'home';
+    document.querySelectorAll('.shot').forEach(el => el.classList.remove('active'));
+    const target = document.getElementById(id);
+    if (target) {
+      target.classList.add('active');
+      if (id === 'feature') {
+        document.documentElement.style.width = '1024px';
+        document.documentElement.style.height = '500px';
+        document.body.style.width = '1024px';
+        document.body.style.height = '500px';
+      }
+    }
+  </script>
+</body>
+</html>

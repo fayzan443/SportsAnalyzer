@@ -1,0 +1,105 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sportsanalyzer
+      POSTGRES_PASSWORD: sportsanalyzer
+      POSTGRES_DB: sportsanalyzer
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sportsanalyzer"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://sportsanalyzer:sportsanalyzer@postgres:5432/sportsanalyzer
+      DATABASE_URL_SYNC: postgresql+psycopg://sportsanalyzer:sportsanalyzer@postgres:5432/sportsanalyzer
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      USE_SQLITE: "false"
+      USE_LOCAL_STORAGE: "false"
+      CELERY_TASK_ALWAYS_EAGER: "false"
+      APP_ENV: production
+      DEBUG: "false"
+      API_PUBLIC_URL: http://149.102.159.253/sportsanalyzer/api
+      ADMIN_URL: http://149.102.159.253/sportsanalyzer/admin
+    volumes:
+      - ./backend:/app
+      - uploads_data:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://sportsanalyzer:sportsanalyzer@postgres:5432/sportsanalyzer
+      DATABASE_URL_SYNC: postgresql+psycopg://sportsanalyzer:sportsanalyzer@postgres:5432/sportsanalyzer
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      USE_SQLITE: "false"
+      CELERY_TASK_ALWAYS_EAGER: "false"
+      APP_ENV: production
+      API_PUBLIC_URL: http://149.102.159.253/sportsanalyzer/api
+    volumes:
+      - ./backend:/app
+      - uploads_data:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: celery -A app.workers.celery_app worker --loglevel=info -Q default,video,ai
+
+  admin:
+    build:
+      context: ./admin
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: http://149.102.159.253/sportsanalyzer/api/v1
+    depends_on:
+      - api
+    volumes:
+      - ./admin:/app
+      - /app/node_modules
+
+volumes:
+  postgres_data:
+  uploads_data:

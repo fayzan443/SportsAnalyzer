@@ -1,0 +1,32 @@
+# SportsAnalyzer — Windows dev dependencies (Python 3.12+ / 3.14)
+# Works without Docker, PostgreSQL, or Redis
+
+fastapi>=0.115.0
+uvicorn[standard]>=0.34.0
+sqlalchemy[asyncio]>=2.0.36
+aiosqlite>=0.20.0
+pydantic>=2.10.0
+pydantic-settings>=2.7.0
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+bcrypt>=4.2.0
+python-multipart>=0.0.20
+httpx>=0.28.0
+email-validator>=2.2.0
+python-dotenv>=1.0.0
+aiofiles>=24.1.0
+greenlet>=3.1.0
+celery>=5.4.0
+redis>=5.2.0
+stripe>=11.0.0
+google-auth>=2.37.0
+openai>=1.58.0
+numpy>=2.0.0
+scipy>=1.14.0
+fastdtw>=0.3.4
+pytest>=8.3.0
+opencv-python-headless>=4.10.0
+mediapipe>=0.10.35
+
+# Optional extras:
+# (none required for local analysis)

@@ -1,0 +1,256 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Sign Up | ELITE PERFORMANCE LAB</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-container": "#4b8eff",
+                        "surface-variant": "#323536",
+                        "surface-container-high": "#282a2b",
+                        "inverse-primary": "#576500",
+                        "on-primary-fixed-variant": "#414c00",
+                        "on-primary-fixed": "#191e00",
+                        "tertiary": "#ffffff",
+                        "primary-fixed-dim": "#b8d300",
+                        "error": "#ffb4ab",
+                        "surface-container-low": "#191c1d",
+                        "surface": "#111415",
+                        "on-primary-container": "#5d6b00",
+                        "on-secondary-container": "#00285c",
+                        "on-error": "#690005",
+                        "outline-variant": "#454932",
+                        "on-error-container": "#ffdad6",
+                        "tertiary-fixed": "#e5e2e1",
+                        "on-tertiary-fixed": "#1c1b1b",
+                        "on-tertiary": "#313030",
+                        "surface-tint": "#b8d300",
+                        "tertiary-container": "#e5e2e1",
+                        "error-container": "#93000a",
+                        "on-surface-variant": "#c6c9ab",
+                        "secondary-fixed": "#d8e2ff",
+                        "on-surface": "#e1e3e4",
+                        "inverse-on-surface": "#2e3132",
+                        "secondary": "#adc6ff",
+                        "on-tertiary-container": "#656464",
+                        "primary-fixed": "#d2f000",
+                        "tertiary-fixed-dim": "#c8c6c5",
+                        "surface-bright": "#373a3b",
+                        "on-primary": "#2c3400",
+                        "outline": "#909378",
+                        "surface-container": "#1d2021",
+                        "background": "#111415",
+                        "on-secondary": "#002e69",
+                        "inverse-surface": "#e1e3e4",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "surface-container-lowest": "#0c0f10",
+                        "primary-container": "#d2f000",
+                        "primary": "#ffffff",
+                        "on-tertiary-fixed-variant": "#474646",
+                        "surface-container-highest": "#323536",
+                        "on-background": "#e1e3e4",
+                        "on-secondary-fixed-variant": "#004493",
+                        "on-secondary-fixed": "#001a41",
+                        "surface-dim": "#111415"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "12px",
+                        "xs": "4px",
+                        "container_margin": "16px",
+                        "unit": "8px",
+                        "2xl": "48px",
+                        "3xl": "64px",
+                        "xl": "32px",
+                        "lg": "24px",
+                        "md": "16px",
+                        "sm": "8px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Inter"],
+                        "label-sm": ["JetBrains Mono"],
+                        "body-lg": ["Inter"],
+                        "label-md": ["JetBrains Mono"],
+                        "headline-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "display-lg-mobile": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "display-lg-mobile": ["36px", {"lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "800"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(17, 20, 21, 0.6);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .volt-accent {
+            color: #dfff00;
+        }
+        .bg-volt-accent {
+            background-color: #dfff00;
+        }
+        .border-volt-accent {
+            border-color: #dfff00;
+        }
+        .input-focus-effect:focus-within {
+            border-bottom-color: #dfff00;
+        }
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover, 
+        input:-webkit-autofill:focus {
+            -webkit-text-fill-color: #e1e3e4;
+            -webkit-box-shadow: 0 0 0px 1000px #111415 inset;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex items-center justify-center overflow-x-hidden">
+<!-- Ambient Background Animation -->
+
+<!-- UI Canvas -->
+<main class="relative z-10 w-full max-w-lg px-container_margin py-xl">
+<!-- Brand Identity Section -->
+<header class="text-center mb-xl">
+<h1 class="font-headline-md text-headline-md font-bold tracking-tighter text-primary mb-sm">EkkoU</h1>
+<p class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest">
+                Ascend to Professional Standards
+            </p>
+</header>
+<!-- Sign Up Card -->
+<section class="glass-panel p-lg rounded-xl shadow-2xl border border-outline-variant/20">
+<div class="mb-lg">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-primary">Initialize Profile</h2>
+<p class="font-body-md text-on-surface-variant mt-xs">Enter your credentials to access the laboratory.</p>
+</div>
+<form class="space-y-lg">
+<!-- Name Field -->
+<div class="relative group">
+<label class="font-label-sm text-label-sm volt-accent mb-xs block" for="name">FULL NAME</label>
+<div class="flex items-center border-b border-outline-variant/50 transition-all duration-300 input-focus-effect">
+<span class="material-symbols-outlined text-on-surface-variant mr-sm">person</span>
+<input class="bg-transparent border-none focus:ring-0 w-full py-sm text-on-surface placeholder:text-on-surface-variant/40 font-body-md" id="name" placeholder="John Doe" type="text">
+</div>
+</div>
+<!-- Email Field -->
+<div class="relative group">
+<label class="font-label-sm text-label-sm volt-accent mb-xs block" for="email">EMAIL ADDRESS</label>
+<div class="flex items-center border-b border-outline-variant/50 transition-all duration-300 input-focus-effect">
+<span class="material-symbols-outlined text-on-surface-variant mr-sm">alternate_email</span>
+<input class="bg-transparent border-none focus:ring-0 w-full py-sm text-on-surface placeholder:text-on-surface-variant/40 font-body-md" id="email" placeholder="athlete@performance.lab" type="email">
+</div>
+</div>
+<!-- Password Field -->
+<div class="relative group">
+<label class="font-label-sm text-label-sm volt-accent mb-xs block" for="password">PASSWORD</label>
+<div class="flex items-center border-b border-outline-variant/50 transition-all duration-300 input-focus-effect">
+<span class="material-symbols-outlined text-on-surface-variant mr-sm">lock</span>
+<input class="bg-transparent border-none focus:ring-0 w-full py-sm text-on-surface placeholder:text-on-surface-variant/40 font-body-md" id="password" placeholder="••••••••" type="password">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors" type="button">visibility</button>
+</div>
+</div>
+<!-- Confirm Password Field -->
+<div class="relative group">
+<label class="font-label-sm text-label-sm volt-accent mb-xs block" for="confirm-password">CONFIRM PASSWORD</label>
+<div class="flex items-center border-b border-outline-variant/50 transition-all duration-300 input-focus-effect">
+<span class="material-symbols-outlined text-on-surface-variant mr-sm">verified_user</span>
+<input class="bg-transparent border-none focus:ring-0 w-full py-sm text-on-surface placeholder:text-on-surface-variant/40 font-body-md" id="confirm-password" placeholder="••••••••" type="password">
+</div>
+</div>
+<!-- Terms & Conditions -->
+<div class="flex items-start space-x-sm pt-sm">
+<div class="flex items-center h-5">
+<input class="w-4 h-4 bg-surface border-outline-variant rounded focus:ring-0 checked:bg-volt-accent checked:border-volt-accent text-surface-dim" id="terms" type="checkbox">
+</div>
+<label class="font-label-sm text-label-sm text-on-surface-variant" for="terms">
+                        I agree to the <a class="volt-accent hover:underline" href="#">Terms of Service</a> and <a class="volt-accent hover:underline" href="#">Data Ethics Policy</a>.
+                    </label>
+</div>
+<!-- Primary Action -->
+<button class="w-full bg-volt-accent text-black font-bold py-md rounded-lg flex items-center justify-center space-x-sm hover:opacity-90 active:scale-95 transition-all duration-200 shadow-[0_0_20px_rgba(223,255,0,0.3)] mt-lg" type="submit">
+<span class="material-symbols-outlined">how_to_reg</span>
+<span class="font-headline-md tracking-tight">CREATE ACCOUNT</span>
+</button>
+</form>
+<!-- Secondary Actions -->
+<footer class="mt-xl pt-lg border-t border-outline-variant/20 text-center">
+<p class="font-body-md text-on-surface-variant">
+                    Already have an account? 
+                    <a class="volt-accent font-bold hover:underline ml-xs" href="#">Login</a>
+</p>
+</footer>
+</section>
+<!-- Tech Decorative Overlay -->
+<div class="mt-lg flex justify-between items-center opacity-30">
+<div class="h-[1px] flex-grow bg-gradient-to-r from-transparent via-outline-variant to-transparent"></div>
+<div class="mx-md flex space-x-xs">
+<span class="material-symbols-outlined font-thin text-on-surface-variant" style="font-size: 16px;">precision_manufacturing</span>
+<span class="material-symbols-outlined font-thin text-on-surface-variant" style="font-size: 16px;">monitoring</span>
+<span class="material-symbols-outlined font-thin text-on-surface-variant" style="font-size: 16px;">sensors</span>
+</div>
+<div class="h-[1px] flex-grow bg-gradient-to-r from-transparent via-outline-variant to-transparent"></div>
+</div>
+<div class="mt-sm text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant opacity-40">SYSTEM STATUS: NOMINAL // ENCRYPTION: ACTIVE</span>
+</div>
+</main>
+<!-- Side Image Decorative Element (Visible on larger screens) -->
+<div class="hidden lg:block fixed right-12 top-1/2 -translate-y-1/2 w-80 h-[600px] pointer-events-none opacity-40 mix-blend-screen">
+<div class="w-full h-full relative rounded-2xl overflow-hidden border border-volt-accent/20">
+<div class="w-full h-full bg-cover bg-center" data-alt="A high-contrast cinematic shot of a professional sprinter in starting blocks, captured in a dark, high-tech laboratory environment. Cyan and Volt Green laser lines scan across the athlete's body, representing real-time biomechanical analysis. The lighting is dramatic and moody, focusing on muscular definition and the sleek, matte texture of elite sports gear against a deep black background." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuChtN8Lyb2kSvI8uAZ5quX8FtP6v80rV74U-8KXEXahrFf6AMCTnA8LO6XdZVRBszvxBSY4MeNcsG4-Byq6KDJed3tEkZzApc5YPjkkzIXW7CDOkycaiNP96AzgFHmf_-xDFADKcmNQtS0Og7S0DcvW4LTw72IVUsdGV3_og8PG5gWNc3-PWr7_zBbyQBRCPPAtVfhltFumBrSJV5nlBlwye0wugZYv0mnm4c5-ro7ms1bEvE7DhQZ43P49GJIfWIk7r5ZycmvHPco')"></div>
+<div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background"></div>
+<div class="absolute top-4 left-4 volt-accent">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">target</span>
+<p class="font-label-sm text-label-sm mt-xs">ID: ANALYTIC_MODE_01</p>
+</div>
+</div>
+</div>
+<script>
+        // Simple micro-interactions
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('focus', () => {
+                input.parentElement.classList.add('border-volt-accent');
+                input.parentElement.classList.remove('border-outline-variant/50');
+            });
+            input.addEventListener('blur', () => {
+                input.parentElement.classList.remove('border-volt-accent');
+                input.parentElement.classList.add('border-outline-variant/50');
+            });
+        });
+
+        // Toggle Password Visibility
+        const togglePass = document.querySelector('button[type="button"]');
+        const passInput = document.getElementById('password');
+        togglePass.addEventListener('click', () => {
+            const isPass = passInput.type === 'password';
+            passInput.type = isPass ? 'text' : 'password';
+            togglePass.textContent = isPass ? 'visibility_off' : 'visibility';
+        });
+    </script>
+
+
+</body></html>

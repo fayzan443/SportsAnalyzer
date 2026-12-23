@@ -1,0 +1,38 @@
+# Copy-paste values for Google Play Console
+
+APP_NAME=EkkoU: AI Sports Coaching
+PACKAGE_NAME=com.sportsanalyzer.sportsanalyzer
+PRIVACY_POLICY_URL=https://ekkou.tech/privacy.html
+TERMS_URL=https://ekkou.tech/terms.html
+CONTACT_EMAIL=support@ekkou.com
+CATEGORY=Sports
+
+IN_APP_PRODUCT_ID=ekkou_pro_lifetime
+IN_APP_PRODUCT_NAME=EkkoU Pro Lifetime
+IN_APP_PRODUCT_PRICE=USD 4.99
+IN_APP_PRODUCT_TYPE=One-time (non-consumable)
+
+SHORT_DESCRIPTION=Compare your form to a player reference. Pose analysis, scores & coaching tips.
+
+FULL_DESCRIPTION=EkkoU helps athletes improve by comparing their movement to a player reference video.
+
+HOW IT WORKS
+1. Record or upload your performance clip
+2. Add a player reference from gallery, camera, or a previous upload
+3. Get an Ekko Score with joint-level differences and clear coaching notes
+
+WHAT YOU GET
+- Side-by-side form comparison with pose tracking
+- You vs the player breakdown (angles, timing, match %)
+- Actionable coach notes, drills, and weekly practice ideas
+- Progress tracking so you can see improvement over time
+
+BUILT FOR REAL TRAINING
+EkkoU is a movement-analysis coaching aid — not a medical device. Use it to spot real differences between your video and the reference, then practice with focus.
+
+Download EkkoU and turn every session into clearer feedback.
+
+AAB_UPLOAD_PATH=mobile/build/app/outputs/bundle/release/app-release.aab
+
+RELEASE_SHA1=91:E0:74:BE:4A:8F:49:2C:65:BE:1B:DD:C6:76:35:81:06:94:98:86
+RELEASE_SHA256=84:5F:09:26:50:D8:0A:1F:73:0C:90:7C:98:82:F1:CE:59:AF:DF:69:67:79:1A:DA:76:56:DD:BB:8C:9B:7F:AB

@@ -1,0 +1,78 @@
+# Environment
+.env
+.env.local
+.env.*.local
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+
+# Flutter
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.packages
+mobile/pubspec.lock
+mobile/android/.gradle/
+mobile/android/app/build/
+mobile/android/build/
+mobile/ios/Pods/
+mobile/ios/.symlinks/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+*.log
+
+# Terraform
+infra/terraform/.terraform/
+*.tfstate
+*.tfstate.*
+
+# Uploads / temp / local storage
+uploads/
+tmp/
+storage/
+*.mp4
+*.mov
+*.avi
+*.db
+*.sqlite
+*.sqlite3
+
+# Local Android / secrets
+mobile/android/local.properties
+**/google-services.json
+**/GoogleService-Info.plist
+
+# Bundled local toolchains (do not push)
+tools/node/
+backend/tools/ffmpeg/
+logs/
+
+# GitHub Actions (token lacks workflow scope on push)
+.github/workflows/
+

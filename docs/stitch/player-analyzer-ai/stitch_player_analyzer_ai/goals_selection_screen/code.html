@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EkkoU | Performance Goals</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=JetBrains+Mono:wght@500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(29, 32, 33, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(144, 147, 120, 0.3);
+        }
+        .volt-glow {
+            filter: drop-shadow(0 0 8px rgba(210, 240, 0, 0.4));
+        }
+        .goal-card-active {
+            border-color: #d2f000 !important;
+            background: rgba(210, 240, 0, 0.05) !important;
+        }
+        .goal-card-active .check-icon {
+            opacity: 1 !important;
+            transform: scale(1) !important;
+        }
+        @keyframes pulse-subtle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .animate-pulse-subtle {
+            animation: pulse-subtle 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-error": "#690005",
+                        "surface-tint": "#b8d300",
+                        "surface-container-high": "#272a2b",
+                        "tertiary-container": "#e2e2e2",
+                        "primary": "#fffeff",
+                        "secondary-container": "#0264d3",
+                        "volt-green": "#d2f000",
+                        "on-surface": "#e1e3e4",
+                        "outline-muted": "rgba(144, 147, 120, 0.3)",
+                        "on-background": "#e1e3e4",
+                        "inverse-surface": "#e1e3e4",
+                        "secondary-fixed": "#d8e2ff",
+                        "outline-variant": "#454933",
+                        "on-tertiary-fixed": "#1a1c1c",
+                        "surface-container": "#1d2021",
+                        "background": "#111415",
+                        "data-blue": "#4b8eff",
+                        "surface-glass": "rgba(29, 32, 33, 0.6)",
+                        "on-primary": "#2c3400",
+                        "inverse-primary": "#576500",
+                        "on-error-container": "#ffdad6",
+                        "surface-dim": "#111415",
+                        "on-tertiary": "#2f3131",
+                        "on-secondary-container": "#e0e8ff",
+                        "surface-bright": "#373a3b",
+                        "error-container": "#93000a",
+                        "surface-variant": "#323536",
+                        "on-primary-fixed": "#191e00",
+                        "error": "#ffb4ab",
+                        "on-tertiary-fixed-variant": "#454747",
+                        "secondary": "#adc6ff",
+                        "primary-container": "#d2f000",
+                        "inverse-on-surface": "#2e3132",
+                        "on-tertiary-container": "#636465",
+                        "on-secondary-fixed-variant": "#004494",
+                        "on-secondary-fixed": "#001a41",
+                        "on-primary-container": "#5c6b00",
+                        "tertiary": "#ffffff",
+                        "on-secondary": "#002e69",
+                        "on-surface-variant": "#c6c9ac",
+                        "surface-ink": "#111415",
+                        "tertiary-fixed-dim": "#c6c6c7",
+                        "on-primary-fixed-variant": "#414c00",
+                        "surface": "#111415",
+                        "primary-fixed-dim": "#b8d300",
+                        "primary-fixed": "#d2f001",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "outline": "#909379",
+                        "surface-container-low": "#191c1d",
+                        "tertiary-fixed": "#e2e2e2",
+                        "surface-container-lowest": "#0c0f10",
+                        "surface-container-highest": "#323536"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "lg": "24px",
+                        "gutter": "12px",
+                        "xs": "4px",
+                        "3xl": "64px",
+                        "xl": "32px",
+                        "2xl": "48px",
+                        "md": "16px",
+                        "container_margin": "16px",
+                        "sm": "8px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Inter"],
+                        "label-md": ["JetBrains Mono"],
+                        "label-sm": ["JetBrains Mono"],
+                        "headline-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "headline-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "label-md": ["14px", {"lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                        "label-sm": ["10px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                        "headline-md": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "display-lg": ["64px", {"lineHeight": "1", "letterSpacing": "-0.04em", "fontWeight": "800"}],
+                        "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md overflow-x-hidden">
+<!-- Top Navigation (Shell suppressed for onboarding, but using styles for branding consistency) -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-container_margin py-md backdrop-blur-xl border-b border-outline-muted bg-surface-glass">
+<div class="font-display-lg text-headline-md tracking-tighter text-volt-green">EkkoU</div>
+<div class="flex items-center gap-sm">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant">Step 2 of 4</span>
+<div class="w-16 h-1 bg-surface-variant rounded-full overflow-hidden">
+<div class="w-1/2 h-full bg-volt-green"></div>
+</div>
+</div>
+</header>
+<main class="flex-grow pt-24 pb-32 px-container_margin max-w-4xl mx-auto w-full">
+<!-- Headline Section -->
+<div class="mb-xl text-center md:text-left">
+<h1 class="font-display-lg text-headline-lg md:text-display-lg text-white mb-sm">What are your goals?</h1>
+<p class="font-body-md text-on-surface-variant max-w-xl">Select at least one performance metric you want to focus on. Our AI models will tailor your analysis based on these objectives.</p>
+</div>
+<!-- Goals Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md" id="goals-container">
+<!-- Goal 1: Improve Form -->
+<div class="glass-panel p-lg rounded-xl cursor-pointer transition-all duration-200 active:scale-95 group relative overflow-hidden" onclick="toggleGoal(this)">
+<div class="flex justify-between items-start mb-md">
+<div class="p-sm bg-volt-green/10 rounded-lg">
+<span class="material-symbols-outlined text-volt-green" style="font-variation-settings: 'FILL' 1;">architecture</span>
+</div>
+<span class="material-symbols-outlined text-volt-green opacity-0 scale-50 transition-all check-icon">check_circle</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-white mb-xs">Improve Form</h3>
+<p class="font-body-md text-on-surface-variant text-sm mb-lg">Minimize energy leaks and optimize mechanical efficiency during high-intensity phases.</p>
+<div class="space-y-sm">
+<div class="flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant uppercase">
+<span>Current Efficiency</span>
+<span class="text-volt-green">74%</span>
+</div>
+<div class="h-1 w-full bg-surface-variant rounded-full">
+<div class="h-full bg-volt-green volt-glow" style="width: 74%"></div>
+</div>
+</div>
+</div>
+<!-- Goal 2: Increase Speed -->
+<div class="glass-panel p-lg rounded-xl cursor-pointer transition-all duration-200 active:scale-95 group relative overflow-hidden" onclick="toggleGoal(this)">
+<div class="flex justify-between items-start mb-md">
+<div class="p-sm bg-volt-green/10 rounded-lg">
+<span class="material-symbols-outlined text-volt-green" style="font-variation-settings: 'FILL' 1;">speed</span>
+</div>
+<span class="material-symbols-outlined text-volt-green opacity-0 scale-50 transition-all check-icon">check_circle</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-white mb-xs">Increase Speed</h3>
+<p class="font-body-md text-on-surface-variant text-sm mb-lg">Optimize acceleration curves and peak velocity through explosive power data analysis.</p>
+<div class="space-y-sm">
+<div class="flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant uppercase">
+<span>Sprint Index</span>
+<span class="text-volt-green">88%</span>
+</div>
+<div class="h-1 w-full bg-surface-variant rounded-full">
+<div class="h-full bg-volt-green volt-glow" style="width: 88%"></div>
+</div>
+</div>
+</div>
+<!-- Goal 3: Reduce Injury Risk -->
+<div class="glass-panel p-lg rounded-xl cursor-pointer transition-all duration-200 active:scale-95 group relative overflow-hidden" onclick="toggleGoal(this)">
+<div class="flex justify-between items-start mb-md">
+<div class="p-sm bg-volt-green/10 rounded-lg">
+<span class="material-symbols-outlined text-volt-green" style="font-variation-settings: 'FILL' 1;">health_and_safety</span>
+</div>
+<span class="material-symbols-outlined text-volt-green opacity-0 scale-50 transition-all check-icon">check_circle</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-white mb-xs">Reduce Injury Risk</h3>
+<p class="font-body-md text-on-surface-variant text-sm mb-lg">Identify biomechanical imbalances before they lead to structural fatigue or acute strain.</p>
+<div class="space-y-sm">
+<div class="flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant uppercase">
+<span>Readiness Score</span>
+<span class="text-volt-green">92%</span>
+</div>
+<div class="h-1 w-full bg-surface-variant rounded-full">
+<div class="h-full bg-volt-green volt-glow" style="width: 92%"></div>
+</div>
+</div>
+</div>
+<!-- Goal 4: Competitive Benchmarking -->
+<div class="glass-panel p-lg rounded-xl cursor-pointer transition-all duration-200 active:scale-95 group relative overflow-hidden" onclick="toggleGoal(this)">
+<div class="flex justify-between items-start mb-md">
+<div class="p-sm bg-volt-green/10 rounded-lg">
+<span class="material-symbols-outlined text-volt-green" style="font-variation-settings: 'FILL' 1;">leaderboard</span>
+</div>
+<span class="material-symbols-outlined text-volt-green opacity-0 scale-50 transition-all check-icon">check_circle</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-white mb-xs">Competitive Benchmarking</h3>
+<p class="font-body-md text-on-surface-variant text-sm mb-lg">Compare your real-time performance metrics against elite regional and global athlete cohorts.</p>
+<div class="space-y-sm">
+<div class="flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant uppercase">
+<span>Global Percentile</span>
+<span class="text-volt-green">Top 12%</span>
+</div>
+<div class="h-1 w-full bg-surface-variant rounded-full">
+<div class="h-full bg-volt-green volt-glow" style="width: 88%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Atmospheric Element -->
+<div class="mt-2xl flex justify-center opacity-40 animate-pulse-subtle">
+<div class="flex gap-md">
+<div class="w-1 h-16 bg-volt-green rounded-full blur-[1px]"></div>
+<div class="w-1 h-24 bg-volt-green rounded-full blur-[1px]"></div>
+<div class="w-1 h-20 bg-volt-green rounded-full blur-[1px]"></div>
+<div class="w-1 h-28 bg-volt-green rounded-full blur-[1px]"></div>
+<div class="w-1 h-12 bg-volt-green rounded-full blur-[1px]"></div>
+</div>
+</div>
+</main>
+<!-- Fixed Action Bar -->
+<footer class="fixed bottom-0 w-full p-lg bg-surface-glass backdrop-blur-2xl border-t border-outline-muted z-50">
+<div class="max-w-4xl mx-auto flex items-center justify-between gap-md">
+<button class="px-lg py-md font-label-md text-label-md text-on-surface-variant hover:text-white transition-colors active:scale-95 duration-200">
+                Back
+            </button>
+<button class="flex-grow md:flex-none md:w-64 px-lg py-md bg-volt-green text-on-primary font-label-md text-label-md rounded-lg opacity-50 cursor-not-allowed transition-all duration-200 active:scale-95 flex items-center justify-center gap-sm" disabled="" id="continue-btn">
+                Continue
+                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</footer>
+<!-- Background Shader -->
+<div class="fixed inset-0 -z-10 opacity-30 pointer-events-none">
+<div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,_rgba(210,240,0,0.08),transparent_50%)]"></div>
+<div class="absolute top-0 left-0 w-full h-full" style="background-image: url('https://www.transparenttextures.com/patterns/stardust.png'); opacity: 0.1;"></div>
+</div>
+<script>
+        let selectedGoals = 0;
+
+        function toggleGoal(element) {
+            const isActive = element.classList.contains('goal-card-active');
+            
+            if (isActive) {
+                element.classList.remove('goal-card-active');
+                selectedGoals--;
+            } else {
+                element.classList.add('goal-card-active');
+                selectedGoals++;
+            }
+
+            updateContinueButton();
+        }
+
+        function updateContinueButton() {
+            const btn = document.getElementById('continue-btn');
+            if (selectedGoals > 0) {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                btn.classList.add('volt-glow', 'hover:opacity-90');
+            } else {
+                btn.disabled = true;
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+                btn.classList.remove('volt-glow', 'hover:opacity-90');
+            }
+        }
+
+        // Add subtle parallax effect to background grain
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            const bg = document.querySelector('.fixed.inset-0.-z-10');
+            if (bg) {
+                bg.style.transform = `translate(${x * 10}px, ${y * 10}px)`;
+            }
+        });
+    </script>
+</body></html>

@@ -1,0 +1,1053 @@
+================================================================================
+EKKOU (SPORTSANALYZER) - SYSTEM ARCHITECTURE & CODEBASE AUDIT REPORT
+Generated File: xray.txt
+Workspace Root: D:\sportsanalyzer
+Target System: EkkoU AI-Powered Sports Coaching Platform
+Date of Audit: October 2026
+================================================================================
+
+TABLE OF CONTENTS
+--------------------------------------------------------------------------------
+1. Executive Summary & Architecture Overview
+2. Technology Stack Breakdown
+3. Project Metrics & Directory Structure
+4. Modules & Key Files Breakdown
+5. Feature Catalog & Business Logic
+6. Configuration & Environment Variables
+7. Setup, Local Execution & Usage Guide
+8. Technical Debt, Deprecations & Modernization Notes
+================================================================================
+
+
+################################################################################
+# 1. EXECUTIVE SUMMARY & ARCHITECTURE OVERVIEW
+################################################################################
+
+1.1 High-Level Purpose & Objective
+--------------------------------------------------------------------------------
+EkkoU (internally identified by the repository name `sportsanalyzer`) is an
+end-to-end computer-vision and AI-driven athletic biomechanics platform. The 
+system solves a fundamental problem in sports coaching: athletic performance 
+analysis traditionally requires expensive motion-capture suits, multi-camera 
+studios, or subjective coaching evaluations that are inaccessible to the 
+average athlete.
+
+EkkoU allows any athlete or coach to record or upload sports movements (such as 
+a basketball jump shot, cricket bowling/batting stroke, football strike, tennis 
+serve, or sprint stride) via a cross-platform mobile device, and compare their 
+form directly against a curated library of professional athletes or against 
+their own historical benchmark performances.
+
+Core computational pipeline:
+1. Video Ingestion: Mobile capture or file upload (up to 150MB) with FFprobe/OpenCV
+   format validation and automated H.264 transcoding.
+2. Pose Extraction: Google MediaPipe Pose (Tasks Vision `pose_landmarker_lite.task`)
+   extracts 33 high-resolution 3D body landmarks per frame at 30 fps.
+3. Primary Athlete Isolation: Mathematical scoring filters out background crowds,
+   coaches, or bystanders using bounding-box size, detection confidence, motion
+   amplitude, and temporal hip-center spatial continuity.
+4. Biomechanical Normalization: Poses are translated to a hip-centered coordinate
+   system and scaled by torso dimension (shoulder-to-hip distance) for anthropometric
+   scale and distance invariance.
+5. Lateral & Facing Canonicalization: Automatic detection of athlete facing direction
+   (left vs. right profile/camera angle) and mirroring to align opposing orientations
+   (e.g., left-handed vs. right-handed athletes or flipped recording angles).
+6. Temporal Dynamic Time Warping (DTW): Utilizes `fastdtw` to non-linearly warp and
+   align time-series landmark trajectories, aligning phases regardless of difference
+   in execution velocity.
+7. Keyframe & Phase Synchronization: Supports manual and automated keyframe labeling
+   (e.g., stance, backswing, impact/release, follow-through) with weighted boost windows.
+8. Multi-Dimensional Biomechanical Scoring: Computes granular scores across seven
+   biometric vectors:
+   - Overall Similarity Score (exponential decay of mean aligned Euclidean distance).
+   - Footwork Score (ankle/foot displacement, stance width stability).
+   - Balance Score (torso tilt, vertical hip sway, center-of-mass trajectory).
+   - Alignment Score (angular deviation across shoulder, elbow, hip, knee, and ankle joints).
+   - Timing Score (velocity profile correlation and acceleration curve synchronization).
+   - Motion Quality Score (jerk metric — derivative of acceleration / kinematic smoothness).
+   - Technique Score (weighted composite synthesis of kinematic fundamentals).
+9. Automated Coaching Narrative: Synthesizes structured, actionable recommendations,
+   drills, and weekly practice schedules using OpenAI GPT, paired with a deterministic
+   rule-based fallback when offline or without API credits.
+10. Dual-Skeleton Interactive Playback: Mobile visual player synchronizing user and pro
+    clips with scrubbable skeleton overlays, angle callouts, and worst-moment markers.
+
+1.2 Architectural Pattern Used
+--------------------------------------------------------------------------------
+EkkoU is architected as a Multi-Tier Client-Server Hybrid Monorepo with an
+Asynchronous Event/Task-Driven Processing Pipeline:
+
+- Client Tier (Presentation):
+  * Mobile: Flutter cross-platform client (iOS & Android) with local offline caching,
+    hardware camera access, and custom Canvas-based skeleton animation engines.
+  * Web Admin: Dual-implementation architecture featuring a primary zero-dependency
+    PHP 8+ WAMP administrative portal, alongside a legacy Next.js 14 App Router portal.
+  * Public Landing & Legal: Static responsive HTML5/Bootstrap 5 frontend.
+- Gateway & Ingress Tier:
+  * Apache HTTPD reverse proxy gateway with `.htaccess` and PHP proxy script (`api/proxy.php`)
+    forwarding public HTTPS/HTTP port 80/443 requests to internal FastAPI port 8000.
+  * Handles chunked streaming, progressive HTTP Range requests for video seeking, and
+    transparent Bearer token forwarding.
+- Application Tier (API Core):
+  * Python 3.12+ FastAPI asynchronous ASGI service providing RESTful endpoints,
+    Pydantic schema validation, JWT auth, and database transaction lifecycles.
+- Asynchronous Worker Tier:
+  * Celery distributed task workers backed by Redis 7 broker and result backend.
+  * Supports dual execution modes: distributed Redis/Celery queue for staging/production
+    concurrency, and an eager in-process execution fallback (`CELERY_TASK_ALWAYS_EAGER=true`)
+    for zero-dependency Windows local development.
+- Persistence Tier:
+  * Relational Database: PostgreSQL 16 (production/staging) with SQLAlchemy 2.0 ORM;
+    SQLite 3 (`aiosqlite`) for local single-file developer execution.
+  * Schema Migrations: Alembic for PostgreSQL; automated runtime schema migration
+    and index patching within `app/main.py` for SQLite.
+  * Caching & Rate Limiting: Redis 7 sliding-window rate limiting with an in-memory
+    thread-safe fallback dictionary.
+  * Object Storage: AWS S3 (production) via Boto3 presigned upload/download URLs;
+    Local Filesystem storage (`./uploads`) with HMAC token-secured streaming endpoints.
+
+1.3 Primary Languages and Runtime Environment
+--------------------------------------------------------------------------------
+- Mobile Client: Dart 3.2.0 - 3.x (Flutter SDK >=3.2.0 <4.0.0).
+- Backend & AI Pipeline: Python 3.12 (with runtime compatibility for Python 3.14).
+- Admin Portal (Production): PHP 8.1 / 8.2 / 8.3 (WAMP/Apache environment).
+- Admin Portal (Legacy): TypeScript 5.x / JavaScript / Node.js 20.x (Next.js 14.2.18).
+- Database Engine: PostgreSQL 16-alpine (prod) / SQLite 3 (dev).
+- Cache & Broker: Redis 7-alpine.
+- Containerization: Docker (Debian `python:3.12-slim` base image) / Docker Compose v2.
+- Operating Systems Supported: Windows 10/11 (native WAMP / PowerShell dev), Linux (Ubuntu 22.04 LTS / Docker).
+
+
+################################################################################
+# 2. TECHNOLOGY STACK BREAKDOWN
+################################################################################
+
+2.1 Frontend Technologies
+--------------------------------------------------------------------------------
+Mobile Application (`mobile/`):
+- Framework: Flutter (Dart SDK `>=3.2.0 <4.0.0`)
+- State Management: `provider: ^6.1.2` (ChangeNotifier architecture: `AuthProvider`)
+- Declarative Routing: `go_router: ^14.6.2` (Stateful ShellRoute, redirect guards, auth validation)
+- Video & Camera Capture:
+  * `camera: ^0.11.0+2` (Hardware camera stream, frame capture, flash, lens toggle)
+  * `video_player: ^2.9.2` (Hardware-accelerated texture video decoding and playback)
+  * `image_picker: ^1.1.2` & `file_picker: ^8.1.6` (Media library selection)
+- Custom Visualizations & Rendering:
+  * Custom `Canvas` & `CustomPainter`: `PoseSkeletonPainter`, `SkeletonComparisonPlayer`
+  * `fl_chart: ^0.69.0` (Biomechanical trendlines, performance progress curves)
+  * `percent_indicator: ^4.2.3` (Circular score indicators, metric progress bars)
+- Secure Storage & Cache:
+  * `flutter_secure_storage: ^9.2.2` (Encrypted storage for JWT access/refresh tokens)
+  * `shared_preferences: ^2.3.3` (Local settings, API base URL override, report caching)
+- UI Design System & Styling:
+  * Material 3 Design tokens with EkkoU Volt Brand identity (`#C8FF00` accent, `#111415` dark canvas)
+  * `google_fonts: ^6.2.1` (`Outfit` headings, `Source Sans 3` body typography)
+  * `cupertino_icons: ^1.0.8` (iOS platform iconography)
+- In-App Purchases & Sharing:
+  * `in_app_purchase: ^3.2.0` (Google Play Billing store API integration)
+  * `share_plus: ^10.1.2` (Native OS share sheet integration for reports)
+  * `url_launcher: ^6.3.1` (External browser navigation for legal/support links)
+
+Admin Application - Primary Production WAMP (`admin/`):
+- Language/Runtime: PHP 8.1+
+- Network Protocol: cURL (`curl_exec`) calling FastAPI `/v1` endpoints
+- Architecture: Server-Rendered PHP templates with shared header/navigation shell (`includes/layout.php`)
+- Styling: Custom CSS Design System (`assets/` and inline responsive flex/grid layouts)
+
+Admin Application - Legacy Next.js (`admin-next/`):
+- Framework: Next.js 14.2.18 (App Router)
+- UI Library: React 18.3.1, React-DOM 18.3.1
+- Language: TypeScript 5.x
+- Component Architecture: `AdminShell.tsx`, `RequireAuth.tsx`, Client-side React hooks
+
+Public Marketing & Documentation Website (`website/`):
+- Architecture: Static HTML5, CSS3, Vanilla ES6 JavaScript
+- Styling Framework: Bootstrap 5.3.3 (Dark/Light responsive theme toggling)
+- Assets: SVG Vector iconography, high-definition sports comparison marketing graphics
+
+2.2 Backend Technologies
+--------------------------------------------------------------------------------
+- Core Framework: FastAPI 0.115.6 (Asynchronous Python Web Framework)
+- ASGI Server: Uvicorn 0.34.0 (Standard cython/uvloop distribution)
+- Data Modeling & Serialization: Pydantic 2.10.3, Pydantic-Settings 2.7.0
+- Asynchronous File Operations: `aiofiles 24.1.0`
+- Concurrency & Event Loops: `greenlet 3.1.1`, `asyncio`
+- HTTP Client: `httpx 0.28.1`
+- Form/Upload Handling: `python-multipart 0.0.20`
+- API Design: RESTful JSON over HTTP/1.1 and HTTP/2
+  * Base Prefix: `/v1`
+  * OpenAPI Specs: Swagger UI at `/docs`, ReDoc at `/redoc`
+
+2.3 AI, Biomechanics & Computer Vision Stack
+--------------------------------------------------------------------------------
+- Pose Estimation: Google MediaPipe (`mediapipe >= 0.10.35`)
+  * Model Asset: `pose_landmarker_lite.task` (MediaPipe Tasks Vision API)
+  * Tracked Points: 33 body landmarks (x, y, z normalized space + visibility/presence)
+- Computer Vision: `opencv-python-headless 4.10.0.84` (Image frame extraction, dimension probing, fallback video encoding)
+- Numerical & Biomechanical Math:
+  * `numpy >= 1.26.4` (Vector operations, matrix normalization, spatial kinematics)
+  * `scipy >= 1.14.1` (Euclidean distance matrices, signal processing)
+- Temporal Sequence Alignment: `fastdtw 0.3.4` (Dynamic Time Warping for temporal motion alignment)
+- Video Processing Engine: FFmpeg / FFprobe (External CLI executable resolved dynamically)
+- Large Language Model (LLM): OpenAI Python SDK (`openai 1.58.1`)
+  * Model Target: GPT-4o / GPT-4o-mini
+  * Role: Biomechanical coaching narrative, drills, and personalized weekly practice schedule generation
+
+2.4 Database, Caching & Object Storage
+--------------------------------------------------------------------------------
+- Primary Database (Production/Staging): PostgreSQL 16
+  * Async Driver: `asyncpg 0.30.0`
+  * Sync Driver (Celery): `psycopg 3.2.4`
+- Local Development Database: SQLite 3
+  * Async Driver: `aiosqlite 0.20.0`
+  * Sync Driver: Built-in Python `sqlite3`
+- Object Relational Mapper: SQLAlchemy 2.0.36 (`sqlalchemy[asyncio]`)
+- Migration Engine: Alembic 1.14.0
+- Caching & Message Queue: Redis 7.x (`redis 5.2.1`)
+  * DB 0: Application cache and sliding-window rate limit buckets
+  * DB 1: Celery task message broker
+  * DB 2: Celery task result backend
+- Object Storage:
+  * Cloud: Amazon AWS S3 via `boto3 1.35.76` (Presigned PUT/GET URLs, Server-Side Encryption KMS)
+  * Local: Local disk storage (`./uploads`) with token-validated streaming routes (`media_tokens.py`)
+
+2.5 DevOps, Build & Tooling
+--------------------------------------------------------------------------------
+- Containerization: Docker (multi-stage Dockerfile), `docker-compose.yml` (Postgres, Redis, API, Worker, Admin)
+- Infrastructure as Code (IaC): Terraform 1.5+ (`infra/terraform/main.tf` provisioning AWS VPC, Subnets, RDS Postgres, ElastiCache Redis, S3, ECR)
+- Orchestration: Kubernetes manifests (`infra/kubernetes/api-deployment.yaml`)
+- Continuous Integration: GitHub Actions (`.github/workflows/ci.yml`, `deploy-staging.yml`)
+- Windows Automation: PowerShell 5.1/7+ scripts for zero-friction WAMP installs and background Windows service management
+- Mobile Packaging: Flutter build CLI (`build-apk.ps1` for debug/release APK, `build-aab.ps1` for Google Play App Bundle)
+- Unit & Benchmark Testing: `pytest 8.3.4`, `pytest-asyncio 0.24.0`
+
+2.6 Third-Party Integrations & Services
+--------------------------------------------------------------------------------
+- Payment & Subscriptions:
+  * Google Play Billing: In-App Purchases (`ekkou_pro_lifetime`) with server-side validation via `google-auth` service accounts
+  * Stripe API: Card checkout and webhook ingestion (`stripe 11.4.1`)
+- Authentication Providers:
+  * Google Sign-In: OAuth 2.0 Web Client ID verification via `google.oauth2.id_token`
+  * Apple Sign-In: Identity token decoding and verification
+- Communication Services:
+  * Transactional Email: SMTP client (`smtplib`, TLS 587) for 6-digit OTP verification and password resets
+  * Push Notifications: Stubs/models for Firebase Cloud Messaging (FCM) and Apple Push Notification Service (APNS)
+- Design & AI Design System:
+  * Google Stitch (`docs/stitch/`) UI screen generation tooling
+
+
+################################################################################
+# 3. PROJECT METRICS & DIRECTORY STRUCTURE
+################################################################################
+
+3.1 Lines of Code Breakdown
+--------------------------------------------------------------------------------
+The project contains approximately 46,000+ lines of custom source code, documentation,
+and infrastructure definitions (excluding vendor dependencies such as `.git`, `node_modules`,
+`mobile/.dart_tool`, `mobile/build`, and binary executable bundles).
+
+Language / File Extension Breakdown:
+--------------------------------------------------------------------------------
+Extension      Language / Role                  Files      Lines of Code
+--------------------------------------------------------------------------------
+.dart          Dart (Flutter Mobile Client)       51              11,363
+.py            Python (FastAPI + AI Pipeline)     70               9,813
+.js            JavaScript (Website & Tools)       28               6,819
+.html          HTML (Website, Mockups, Specs)     15               6,390
+.txt           Plaintext Documentation & Legal    14               3,071
+.json          JSON Manifests, Configs, Tokens    35               2,563
+.css           CSS Styling & Design System         3               1,690
+.php           PHP (WAMP Admin & API Gateway)     17               1,629
+.ps1           PowerShell (Automation & Builds)   17                 941
+.md            Markdown Documentation             15                 846
+.tsx           TypeScript React (Legacy Admin)    13                 819
+.ts            TypeScript (Legacy Admin Libs)      6                 422
+.yml / .yaml   YAML (CI/CD, Compose, Pubspec)      6                 394
+.cmd / .bat    Windows Batch Scripts               9                 381
+.tf            Terraform (AWS Cloud IaC)           1                 128
+.sh            Shell Scripts                       2                  27
+--------------------------------------------------------------------------------
+TOTAL                                            298              46,475
+--------------------------------------------------------------------------------
+
+3.2 Directory Tree Visualization & Directory Roles
+--------------------------------------------------------------------------------
+D:\sportsanalyzer
+│
+├── .github/                        # GitHub Actions automation
+│   └── workflows/                  # CI and Staging deployment workflow YAMLs
+├── .idea/                          # JetBrains / Android Studio project workspace settings
+│
+├── admin/                          # PRIMARY PRODUCTION ADMIN PANEL (PHP 8 / WAMP)
+│   ├── assets/                     # CSS stylesheets, UI icons, and brand graphics
+│   ├── includes/                   # Reusable PHP view components (layout.php navigation shell)
+│   ├── lib/                        # PHP core helpers (api.php cURL client, auth.php session manager)
+│   ├── ai-queue.php                # Real-time AI job queue monitoring and manual retry UI
+│   ├── analytics.php               # Business metrics, conversion funnel, score distribution charts
+│   ├── config.php                  # Admin environment detection, API URL configuration, session init
+│   ├── dashboard.php               # KPI summary, ops status, server health indicators
+│   ├── index.php                   # Entry router redirecting to dashboard.php
+│   ├── library.php                 # Reference video library management & pro video catalog
+│   ├── login.php / logout.php      # Administrator credential authentication screens
+│   ├── pricing.php                 # Dynamic subscription and lifetime unlock plan editor
+│   ├── prompts.php                 # Real-time OpenAI coaching narrative prompt template editor
+│   ├── reports.php                 # Paginated athletic analysis reports with score breakdown
+│   ├── support.php                 # Customer support ticket triage and status management
+│   └── users.php                   # User accounts management, search, and suspension controls
+│
+├── admin-next/                     # LEGACY ADMIN PANEL (Next.js 14 / TypeScript)
+│   ├── src/
+│   │   ├── app/                    # Next.js App Router pages (dashboard, analytics, queue, etc.)
+│   │   ├── components/             # React components (AdminShell, RequireAuth)
+│   │   └── lib/                    # API client wrapper and authentication state logic
+│   ├── package.json                # Next.js dependencies (Next 14.2.18, React 18)
+│   └── tsconfig.json               # TypeScript compiler options
+│
+├── api/                            # APACHE TO FASTAPI REVERSE PROXY GATEWAY
+│   ├── .htaccess                   # Apache mod_rewrite rules redirecting /api/* to proxy.php
+│   ├── proxy.php                   # cURL reverse proxy forwarding HTTP requests to FastAPI (127.0.0.1:8000)
+│   └── README.md                   # Setup guide for WAMP API gateway configuration
+│
+├── backend/                        # CORE FASTAPI BACKEND & AI PIPELINE
+│   ├── ai/                         # Computer Vision & Pose Processing Engine
+│   │   ├── models/                 # Pre-trained MediaPipe binary tasks (pose_landmarker_lite.task)
+│   │   └── pipeline.py             # 33-point pose extraction, DTW alignment, kinematic scoring, GPT narrative
+│   ├── alembic/                    # Database migration system
+│   │   ├── versions/               # Schema revisions (001_initial_schema.py, 002_google_play_billing.py)
+│   │   └── env.py                  # Alembic environment and connection configuration
+│   ├── app/                        # Main FastAPI application package
+│   │   ├── api/v1/                 # REST API endpoints grouped by domain (auth, videos, analyses, etc.)
+│   │   ├── core/                   # System configuration, security, database session, dependencies
+│   │   ├── middleware/             # HTTP middlewares (RateLimitMiddleware)
+│   │   ├── models/                 # SQLAlchemy 2.0 ORM database entity models
+│   │   ├── schemas/                # Pydantic request and response schemas
+│   │   ├── services/               # Domain business logic services (storage, video, billing, email)
+│   │   ├── workers/                # Celery worker definitions, Redis task queues, async jobs
+│   │   └── main.py                 # FastAPI application instantiation, lifecycle, CORS, health routes
+│   ├── benchmark/                  # AI accuracy test benchmarks
+│   ├── data/                       # Local database files (sportsanalyzer.db)
+│   ├── scripts/                    # Database seeding and model download utilities
+│   ├── tests/                      # Pytest suite (AI regression benchmarks, API tests, auth tests)
+│   ├── tools/ffmpeg/               # Portable Windows FFmpeg binaries for dev environments
+│   ├── uploads/                    # Local filesystem object storage directory for dev video clips
+│   ├── Dockerfile                  # Production container image definition (Python 3.12-slim)
+│   ├── requirements.txt            # Production Python package manifest
+│   └── requirements-dev.txt        # Local Windows developer Python package manifest
+│
+├── benchmark/                      # AI ACCURACY BENCHMARK DATASET
+│   ├── dataset/                    # 150 coach-labeled video pairs across Cricket, Football, Tennis
+│   │   ├── manifest.json           # Ground-truth coach scores and keyframe metadata
+│   │   └── README.md               # Dataset specification and Pearson correlation pass criteria (>=0.75)
+│   └── scripts/                    # Scripts to generate and validate benchmark manifests
+│
+├── deploy/                         # DEPLOYMENT AUTOMATION & APACHE VHOST CONFIGURATIONS
+│   ├── ekkou-api.service           # Systemd unit file for Linux production deployments
+│   ├── ekkou-tech-apache.conf      # Apache VirtualHost config for HTTPS reverse proxy and SSL
+│   ├── GOOGLE-CLOUD-SETUP.md       # Google OAuth and Play Developer API service account setup guide
+│   ├── install-ekkou-tech-api.ps1  # Automated Windows service installer for ekkou.tech production server
+│   ├── install-public-api.ps1      # Automated installer for always-on public API service on WAMP
+│   ├── production-ekkou-tech.env.example # Production environment variable blueprint
+│   ├── public-api.env              # Staging environment variable blueprint
+│   ├── README.md                   # Production deployment manual
+│   └── wamp-api-proxy.conf         # Apache mod_proxy configuration directives
+│
+├── docs/                           # ARCHITECTURAL DOCUMENTATION & DESIGN ASSETS
+│   ├── design-system/              # Design tokens, CSS variables, HTML screen previews
+│   └── stitch/                     # Google Stitch generative UI specs, screens, and design mockups
+│
+├── infra/                          # INFRASTRUCTURE AS CODE (IaC)
+│   ├── kubernetes/                 # K8s manifests (api-deployment.yaml, worker, load balancer services)
+│   └── terraform/                  # Terraform AWS configurations (VPC, RDS Postgres, ElastiCache, S3, ECR)
+│
+├── mobile/                         # FLUTTER MOBILE APPLICATION (iOS & Android)
+│   ├── android/                    # Android native project, Gradle wrapper, AndroidManifest, build.gradle
+│   ├── assets/                     # Application launcher icons and static visual assets
+│   ├── ios/                        # iOS native project, Xcode workspace, Runner, Info.plist
+│   ├── lib/                        # Dart application source code
+│   │   ├── core/                   # Application config, navigation router, themes, API error parsing
+│   │   ├── models/                 # Dart domain models (PoseModel, landmarks, joint angles)
+│   │   ├── providers/              # State management providers (AuthProvider)
+│   │   ├── screens/                # UI screens categorized by feature (analysis, auth, profile, etc.)
+│   │   ├── services/               # Mobile client services (ApiClient, VideoUploader, PlayBilling)
+│   │   ├── widgets/                # Custom widgets (PoseSkeletonPainter, SkeletonComparisonPlayer)
+│   │   └── main.dart               # Flutter application entry point
+│   ├── pubspec.yaml                # Flutter package dependencies and asset declarations
+│   └── test/                       # Flutter widget and unit tests
+│
+├── scripts/                        # WORKSPACE UTILITY & AUTOMATION SCRIPTS
+│   ├── create-android-keystore.ps1 # Android release signing key generator
+│   ├── fetch-stitch-screens.ps1    # Google Stitch design asset synchronization utility
+│   ├── install-ffmpeg.ps1          # Automated FFmpeg download and extraction script for Windows
+│   ├── print-release-sha.ps1       # SHA-1 and SHA-256 fingerprint extractor for Google Cloud OAuth
+│   ├── production-release-checklist.ps1 # Pre-flight validation checklist for production release
+│   └── verify-ekkou-tech-api.ps1   # Live endpoint health and readiness verification script
+│
+├── store/                          # APP STORE & GOOGLE PLAY RELEASE ASSETS
+│   └── google-play/                # 512x512 app icon, feature graphics, listing descriptions, walkthroughs
+│
+├── tools/                          # BUNDLED WORKSPACE RUNTIME TOOLS
+│   └── node/                       # Portable standalone Windows Node.js distribution (v20)
+│
+├── website/                        # PUBLIC LANDING & MARKETING WEBSITE
+│   ├── assets/                     # Marketing imagery, feature graphics, comparison screenshots
+│   ├── css/                        # Responsive CSS stylesheet (styles.css)
+│   ├── js/                         # Interactive DOM logic and theme switcher (main.js)
+│   ├── legal/                      # Plaintext Terms of Use and Privacy Policy documents
+│   ├── features.html               # Product feature breakdown page
+│   ├── index.html                  # Main marketing homepage
+│   ├── privacy.html                # Public privacy policy web page
+│   └── terms.html                  # Public terms of service web page
+│
+├── docker-compose.yml              # Local multi-container Docker development environment
+├── README.md                       # Comprehensive repository quick-start and operational documentation
+├── .env.example                    # Blueprint for environment variables and secrets
+├── build-apk.ps1                   # One-click script to compile Android debug/release APK
+├── build-aab.ps1                   # One-click script to compile Android App Bundle (AAB) for Play Console
+├── install-api-service.ps1         # Windows service installer for background FastAPI runtime
+├── run-api-service.ps1             # Runner for background API service
+├── run-mobile.ps1                  # Quick-launch script for Flutter mobile client
+├── run.ps1                         # Development execution script
+└── start.ps1                       # First-time developer setup and startup script
+================================================================================
+
+
+################################################################################
+# 4. MODULES & KEY FILES BREAKDOWN
+################################################################################
+
+4.1 Core Backend & AI Modules
+--------------------------------------------------------------------------------
+
+1. Exact File Path: `backend/ai/pipeline.py`
+   - Responsibility: Core biomechanical AI engine. Performs 33-point body landmark
+     extraction via MediaPipe, filters out non-target athletes, normalizes poses
+     to hip-centered torso-scaled space, handles lateral facing canonicalization,
+     computes DTW trajectory alignment, calculates 7 biomechanical sub-scores,
+     detects worst moments, and synthesizes coaching narratives via OpenAI GPT.
+   - Key Functions/Classes:
+     * `PoseFrame`: Dataclass holding 33x3 landmark matrix, timestamp, and metadata.
+     * `AnalysisResult`: Dataclass containing scores, alignment paths, and narrative.
+     * `extract_poses()`: MediaPipe frame-by-frame landmark extraction with multi-person tracking.
+     * `_select_primary_pose_index()`: Heuristic selection of the primary athlete.
+     * `_normalize_poses()`: Hip-translation and torso-dimension scaling.
+     * `_canonicalize_facing()` & `_align_facing()`: Lateral auto-mirroring.
+     * `_dtw_align()`: Dynamic Time Warping alignment of user and reference sequences.
+     * `_footwork_score()`, `_balance_score()`, `_alignment_score()`, `_timing_score()`,
+       `_motion_quality_score()`, `_technique_score()`: Sub-score computation formulas.
+     * `run_analysis()`: Master synchronous entry point orchestrating the entire pipeline.
+     * `generate_coaching_narrative()`: OpenAI GPT prompt builder with fallback generator.
+   - Dependencies: `mediapipe`, `cv2`, `numpy`, `scipy`, `fastdtw`, `openai`.
+   - Dependents: `backend/app/workers/tasks.py`.
+
+2. Exact File Path: `backend/app/main.py`
+   - Responsibility: FastAPI application factory and ASGI entrypoint. Configures application
+     lifespan, automatic SQLite runtime column migrations, database seeding (dev admin,
+     subscription plans, sports catalog), CORS headers, rate limiting middleware,
+     API route inclusion, and `/health` & `/health/ready` endpoints.
+   - Key Functions/Classes:
+     * `lifespan(app)`: Async context manager executing schema checks and database initialization.
+     * `_migrate_sqlite_columns()`: Non-destructive SQLite schema migrator for dev environments.
+     * `_ensure_subscription_plans()`, `_ensure_sport_catalog()`, `_ensure_dev_admin()`: Database seeding.
+     * `app`: Instantiated `FastAPI` application object.
+     * `health()`, `health_ready()`: Health and probe endpoints.
+   - Dependencies: `fastapi`, `sqlalchemy`, `app.core.config`, `app.core.database`, `app.api.v1.router`.
+   - Dependents: ASGI servers (`uvicorn`), `docker-compose.yml`, test harnesses.
+
+3. Exact File Path: `backend/app/core/config.py`
+   - Responsibility: Centralized configuration manager utilizing Pydantic BaseSettings.
+     Reads `.env` variables and provides typed settings with intelligent fallbacks.
+   - Key Classes/Variables:
+     * `Settings`: Pydantic settings class defining database URLs, Redis URLs, JWT secrets,
+       S3 bucket names, Stripe keys, Google OAuth IDs, and rate limit constants.
+     * `settings`: Singleton instance exported across the backend application.
+     * Properties: `async_database_url`, `sync_database_url`.
+   - Dependencies: `pydantic_settings`.
+   - Dependents: Nearly every backend module across `app/`.
+
+4. Exact File Path: `backend/app/core/database.py`
+   - Responsibility: Database engine configuration and session factory setup. Supports both
+     asynchronous SQLAlchemy operations (for FastAPI routes) and synchronous engines (for Celery).
+   - Key Functions/Objects:
+     * `engine`: SQLAlchemy async engine (`asyncpg` for PostgreSQL or `aiosqlite` for SQLite).
+     * `async_session_factory`: Session maker yielding `AsyncSession`.
+     * `Base`: Declarative Base class for all ORM models.
+   - Dependencies: `sqlalchemy.ext.asyncio`, `app.core.config`.
+   - Dependents: All ORM models, API routes, dependency injection providers.
+
+5. Exact File Path: `backend/app/core/security.py`
+   - Responsibility: Cryptographic security, password hashing, and JWT token operations.
+   - Key Functions:
+     * `verify_password(plain, hashed)`: Bcrypt password verification.
+     * `get_password_hash(password)`: Bcrypt hashing with salt.
+     * `create_access_token(data, expires_delta)`: Encodes signed HMAC-SHA256 JWT access token.
+     * `create_refresh_token(data)`: Encodes signed long-lived refresh token.
+     * `hash_token(token)`: SHA-256 token hashing for database revocation lookup.
+   - Dependencies: `passlib.context.CryptContext`, `jose.jwt`, `hashlib`.
+   - Dependents: `backend/app/services/auth_service.py`, `backend/app/core/deps.py`.
+
+6. Exact File Path: `backend/app/core/deps.py`
+   - Responsibility: FastAPI dependency injection providers for database sessions and authentication.
+   - Key Functions:
+     * `get_db()`: Asynchronous generator yielding scoped SQLAlchemy `AsyncSession`.
+     * `get_current_user()`: Validates Bearer JWT token, checks user active/suspended state.
+     * `require_admin()`, `require_super_admin()`: RBAC permission enforcement dependencies.
+   - Dependencies: `fastapi`, `jose`, `sqlalchemy`, `app.models.user`.
+   - Dependents: All protected API routers in `backend/app/api/v1/`.
+
+7. Exact File Path: `backend/app/middleware/rate_limit.py`
+   - Responsibility: Sliding-window rate limiter protecting sensitive API routes.
+     Utilizes Redis when available, with an in-memory thread-safe fallback dictionary.
+   - Key Classes/Functions:
+     * `RateLimitMiddleware`: Starlette/FastAPI HTTP middleware intercepting requests.
+     * `_check_limit_redis()`, `_check_limit_memory()`: Window evaluation algorithms.
+     * `LIMITS`: Route prefix map defining maximum requests per time window (e.g. login, register, presign).
+   - Dependencies: `starlette`, `redis`, `threading.Lock`.
+   - Dependents: `backend/app/main.py`.
+
+8. Exact File Path: `backend/app/workers/tasks.py`
+   - Responsibility: Celery asynchronous background tasks. Orchestrates long-running video
+     validation, transcoding, pose extraction, analysis, and report generation.
+   - Key Functions:
+     * `validate_video_task(video_id, video_type)`: Probes video metadata, creates thumbnails, transcodes.
+     * `run_analysis_task(analysis_id)`: Executes AI pose extraction on user and reference clips,
+       computes DTW scores, calls GPT narrative generator, and persists `AIReport`.
+     * `_run_analysis_body()`: Core execution routine handling progress updates (0-100%) and error traps.
+     * `_friendly_analysis_error()`: Sanitizes technical exceptions into user-friendly messages.
+   - Dependencies: `celery`, `sqlalchemy`, `backend/ai/pipeline.py`, `app.services.video_processor`.
+   - Dependents: `backend/app/api/v1/analyses.py`, `backend/app/api/v1/videos.py`.
+
+9. Exact File Path: `backend/app/services/video_processor.py`
+   - Responsibility: Low-level video manipulation, format validation, and thumbnail extraction.
+   - Key Functions:
+     * `_resolve_tool(name)`: Dynamically discovers FFmpeg/FFprobe in system PATH or bundled `tools/`.
+     * `validate_video_file(path)`: Extracts duration, FPS, width, height, and frame count via FFprobe or OpenCV.
+     * `transcode_video(input, output)`: Transcodes clips to standard H.264 MP4 with AAC audio.
+     * `generate_thumbnail(video, thumb, time_sec)`: Extracts JPEG video poster at target timestamp.
+   - Dependencies: `subprocess`, `cv2`, `pathlib`.
+   - Dependents: `backend/app/workers/tasks.py`, `backend/app/main.py` (`/health` route).
+
+10. Exact File Path: `backend/app/services/storage.py`
+    - Responsibility: Abstracted object storage layer supporting dual backends (AWS S3 and Local Disk).
+    - Key Classes/Functions:
+      * `StorageService`: Facade exposing presigned upload URLs, download URLs, and local path mapping.
+      * `get_presigned_upload_url(s3_key, content_type)`: Generates S3 presigned PUT URL or local API PUT route.
+      * `get_presigned_download_url(s3_key)`: Generates S3 presigned GET URL or local HMAC stream route.
+    - Dependencies: `boto3`, `app.core.config`.
+    - Dependents: Video upload routers, report builders, workers.
+
+11. Exact File Path: `backend/app/services/auth_service.py`
+    - Responsibility: User authentication, registration, OTP generation, OAuth token verification,
+      password reset lifecycles, and session management.
+    - Key Functions:
+      * `register_user()`, `verify_otp()`, `resend_otp()`: Email/password + OTP onboarding.
+      * `login_user()`: Credential validation and JWT issuance.
+      * `google_login()`, `apple_login()`: Third-party OAuth token verification.
+      * `refresh_tokens()`, `logout_user()`: Token rotation and revocation.
+    - Dependencies: `sqlalchemy`, `google-auth`, `jose`, `app.models.user`.
+    - Dependents: `backend/app/api/v1/auth.py`.
+
+12. Exact File Path: `backend/app/services/google_play_billing.py`
+    - Responsibility: Server-side validation of Google Play In-App Purchases and Subscriptions.
+    - Key Functions:
+      * `verify_google_product(product_id, purchase_token)`: Contacts Google Play Developer API.
+      * `activate_google_purchase(db, user, ...)`: Unlocks lifetime Pro membership in database.
+    - Dependencies: `google-auth`, `httpx`, `sqlalchemy`.
+    - Dependents: `backend/app/api/v1/subscriptions.py`.
+
+4.2 API Routers Breakdown (`backend/app/api/v1/`)
+--------------------------------------------------------------------------------
+- `router.py`: Master router aggregation mounting all sub-routers under `/v1`.
+- `auth.py`: Endpoints for register, login, OTP verify, OTP resend, Google/Apple auth, password reset, refresh, logout.
+- `users.py`: Current user profile (`/users/me`), dashboard summary, progress trends, personal leaderboard.
+- `videos.py`: Video upload presigning, multipart chunked upload, upload completion, metadata retrieval, video deletion.
+- `library.py`: Reference pro library catalog, sports list, skills list, favoriting, admin pro video creation.
+- `analyses.py`: Analysis job creation (`POST /analyses`), status polling, full report retrieval, re-analysis, comparison.
+- `sharing.py`: Generation of public share tokens (`POST /reports/{id}/share`), public shared report view, comments.
+- `subscriptions.py`: Plan listings, Stripe checkout sessions, Google Play receipt verification, billing portal, webhooks.
+- `notifications.py`: User in-app notifications, device token registration, admin operations dashboard endpoints.
+- `support.py`: FAQ list, support ticket submission, user ticket tracking.
+- `chat.py`: In-app AI coaching conversations and message history.
+
+4.3 Mobile Client Modules (`mobile/lib/`)
+--------------------------------------------------------------------------------
+
+1. Exact File Path: `mobile/lib/core/config.dart`
+   - Responsibility: Runtime and compile-time API endpoint resolution, health probing, media URL rewriting.
+   - Key Classes/Functions:
+     * `ApiConfig`: Manages `publicApiV1` (`https://ekkou.tech/sportsanalyzer/api/v1`), runtime overrides,
+       Google OAuth Web Client IDs, Google Play Product IDs (`ekkou_pro_lifetime`).
+     * `resolveMediaUrl(url)`: Rewrites backend local URLs (`http://127.0.0.1:8000/...`) into the active gateway host.
+     * `probeHealth()`: Checks reachability of the API before login/onboarding.
+   - Dependents: All mobile screens, `ApiClient`, `VideoUploadService`.
+
+2. Exact File Path: `mobile/lib/core/router.dart`
+   - Responsibility: Declarative GoRouter hierarchy with authentication state redirect guards.
+   - Key Routes:
+     * `/splash`, `/welcome`, `/auth/login`, `/auth/register`, `/auth/otp`, `/auth/forgot-password`
+     * `/onboarding/goals`, `/onboarding/sport`
+     * MainShell tabs: `/home`, `/library`, `/progress`, `/profile`
+     * Analysis flow: `/analyze/sport`, `/analyze/video`, `/analyze/keyframes`, `/analyze/processing/:id`
+     * Reporting flow: `/report/:id`, `/report/compare/:id`, `/shared/:token`
+   - Dependents: `mobile/lib/main.dart`.
+
+3. Exact File Path: `mobile/lib/providers/auth_provider.dart`
+   - Responsibility: Central authentication state manager. Coordinates login, token storage in
+     `flutter_secure_storage`, automatic token refreshing, profile loading, and route persistence.
+   - Key Methods: `login()`, `register()`, `verifyOtp()`, `loginWithGoogle()`, `logout()`, `updateProfile()`.
+   - Dependents: `mobile/lib/core/router.dart`, all authentication screens.
+
+4. Exact File Path: `mobile/lib/widgets/skeleton_comparison_player.dart`
+   - Responsibility: Flagship visual comparison component. Renders synchronized dual-video playback
+     or superimposed overlay mode, synchronized scrub bar, slow-motion playback toggles (0.25x, 0.5x, 1x),
+     worst-moment jump buttons, and phase breakdown navigation.
+   - Dependents: `mobile/lib/screens/analysis/report_screen.dart`.
+
+5. Exact File Path: `mobile/lib/widgets/pose_skeleton_painter.dart`
+   - Responsibility: CustomPainter drawing 33-landmark biomechanical skeletons over video frames.
+     Renders limbs, joints, base-of-support indicators, and knee/elbow angle annotations with
+     form-space color coding (green = matched, red/orange = high angular deviation).
+   - Dependents: `mobile/lib/widgets/skeleton_comparison_player.dart`.
+
+6. Exact File Path: `mobile/lib/screens/analysis/video_capture_screen.dart`
+   - Responsibility: Dual-video ingestion UI. Allows users to record or select their performance
+     clip, select or upload a reference video, preview clips, and initiate upload to the backend.
+   - Dependents: `mobile/lib/core/router.dart`.
+
+7. Exact File Path: `mobile/lib/screens/analysis/report_screen.dart`
+   - Responsibility: Comprehensive athletic report UI. Displays the Ekko Score, 7 metric cards,
+     strengths, weaknesses, AI coaching narrative, training drills, weekly plan, and embeds
+     the interactive comparison player.
+   - Dependents: `mobile/lib/core/router.dart`.
+
+4.4 Admin Panel Modules (`admin/`)
+--------------------------------------------------------------------------------
+- `config.php`: Configuration entry point; detects WAMP web path root and defines `API_URL`.
+- `lib/api.php`: cURL HTTP wrapper (`api_get`, `api_post`, `api_patch`) with automatic 401 token refresh.
+- `lib/auth.php`: Session-based admin authentication, route protection, and token storage.
+- `dashboard.php`: Real-time KPI cards (Users, Analyses, Revenue, Health).
+- `analytics.php`: Funnel analytics, 14-day analysis volume, score bucket distributions, failure breakdowns.
+- `ai-queue.php`: Real-time monitoring of queued/processing/failed AI jobs with one-click manual retries.
+- `library.php`: Pro reference clip management, sport/skill tagging, thumbnail/video uploading.
+- `pricing.php`: Admin interface to adjust subscription plans, pricing, and limits.
+- `prompts.php`: Dynamic editing and versioning of the OpenAI GPT coaching system prompts.
+- `users.php`: Paginated user list, account suspension/unsuspension, and activity history.
+- `support.php`: Support ticket list, priority filters, and ticket resolution workflow.
+
+4.5 Gateway Module (`api/`)
+--------------------------------------------------------------------------------
+- `api/proxy.php`: WAMP Apache reverse proxy. Intercepts `/sportsanalyzer/api/*`, strips prefixes,
+  and re-transmits HTTP requests to `http://127.0.0.1:8000` via cURL. Supports HTTP Range requests
+  for progressive video loading, multipart uploads, and transparent header forwarding.
+
+
+################################################################################
+# 5. FEATURE CATALOG & BUSINESS LOGIC
+################################################################################
+
+5.1 End-User Capabilities (Mobile App)
+--------------------------------------------------------------------------------
+1. Authentication & Onboarding:
+   - Email and password registration with client-side validation.
+   - 6-digit numeric email OTP verification with automated expiry countdown and resend capability.
+   - "Continue with Google" OAuth 2.0 integration via Google Sign-In SDK.
+   - "Sign in with Apple" integration for iOS devices.
+   - Self-service password recovery flow via email reset tokens.
+   - Personalized onboarding flow: Goal selection (form improvement, injury prevention, power,
+     consistency) and primary sport selection.
+2. Athletic Video Capture & Ingestion:
+   - Direct in-app camera recording with visual framing guide.
+   - Gallery video picker for pre-recorded clips (MP4/MOV up to 150MB).
+   - Video duration trimming and preview playback.
+   - Direct S3 presigned upload or chunked multipart upload for resilient network transfer.
+3. Sport & Skill Taxonomy:
+   - Sports supported: Basketball, Cricket, Football (Soccer), Tennis, Running / Sprinting, Golf.
+   - Sport-specific skills (e.g., Cricket Batting Cover Drive, Fast Bowling, Fielding;
+     Basketball Free Throw, Three-Pointer; Tennis Serve, Forehand, Backhand).
+4. Keyframe Marking & Phase Customization:
+   - Interactive frame-by-frame scrub editor to mark athletic movement milestones
+     (e.g., Stance, Takeaway/Backswing, Impact/Release, Follow-Through).
+   - Temporal boost window configuration to weight critical movement phases in AI scoring.
+5. Biomechanical Comparison & Scoring:
+   - Dual comparison modes:
+     * Pro Library Mode: Compare against curated professional athletes.
+     * Custom Comparison Mode: Compare against a coach's video, competitor, or past self.
+   - Overall Ekko Score (0-100 scale).
+   - Seven granular biometric vector scores:
+     * Similarity Score: Global trajectory match.
+     * Footwork Score: Stance width, base stability, ankle displacement.
+     * Balance Score: Center-of-mass trajectory, hip level, vertical sway.
+     * Body Alignment Score: Joint angle alignment against reference form.
+     * Timing Score: Relative phase velocity and acceleration curve correlation.
+     * Motion Quality Score: Kinematic jerk metric (smoothness of motion).
+     * Technique Score: Weighted composite of foundational mechanics.
+6. Interactive Visual Coaching & Dual Playback:
+   - Synchronized dual video playback locked via Dynamic Time Warping (DTW) time maps.
+   - Side-by-side or superimposed overlay mode with adjustable opacity sliders.
+   - 33-point body skeleton overlay with color-coded angular deviations.
+   - Live knee and elbow joint angle degree annotations.
+   - Top 8 "Worst Moments" detection: Instant jump-to-timestamp buttons for worst form deviations.
+   - Slow-motion controls: 0.25x, 0.5x, 1x playback speeds.
+7. AI Coaching Narrative & Training Plans:
+   - Strengths and weaknesses summary synthesized by OpenAI GPT.
+   - Personalized training drills tailored to the athlete's detected flaws.
+   - Actionable 7-day practice schedule.
+   - Offline report caching allowing complete report review without internet access.
+8. Sharing & Community:
+   - Secure shareable public report URLs (`/shared/{token}`).
+   - Public web report viewable by coaches or peers without logging in.
+   - In-report comment threads on shared reports.
+   - Global and sport-specific performance leaderboards.
+9. Gamification & Progress Tracking:
+   - Historical performance progress graphs (`fl_chart`) tracking score trajectory over time.
+   - Automated badge and achievement unlocks (e.g., "First Analysis", "Form Master", "Streak").
+   - Daily/weekly training streak tracking.
+10. Monetization & Purchases:
+    - Free Tier: 3 analyses per month, 60-second video duration limit.
+    - EkkoU Pro: $5 one-time lifetime unlock via Google Play In-App Purchase (`ekkou_pro_lifetime`)
+      or Stripe checkout.
+    - Purchase restoration across devices via Google Play receipt verification.
+
+5.2 Administrative & Operational Capabilities (Admin Panel)
+--------------------------------------------------------------------------------
+1. Executive KPI Dashboard: Total registered users, total analyses run, revenue generated,
+   active subscription count, and real-time API/worker health status.
+2. Live AI Queue Monitor: Real-time table of pending, processing, completed, and failed analysis
+   jobs with duration timers, error traces, and one-click manual retry triggers.
+3. Advanced Business Analytics:
+   - Conversion funnel visualization (Visitor → Registered → First Analysis → Pro Unlock).
+   - 14-day rolling analysis volume bar charts.
+   - Score distribution histograms (identifying user skill distributions).
+   - Sport and skill popularity breakdown.
+   - Error failure analysis categorized by root cause (MediaPipe failure, transcode error, timeout).
+4. Pro Library Management: Upload new professional reference videos, assign sports and skills,
+   pre-extract MediaPipe poses, and publish clips to mobile clients.
+5. User Administration: Searchable and paginated user database, profile detail inspection,
+   user suspension / reactivation toggles, and deletion audit trails.
+6. Support Ticket Center: Helpdesk triage interface with ticket status updating (Open, Pending,
+   Resolved, Closed), priority assignment, and customer messaging.
+7. Dynamic Prompt Engineering: Live editing and versioning of OpenAI GPT coaching prompt
+   templates without requiring server redeployments or restarts.
+8. Pricing & Plan Configuration: Management of subscription tiers, monthly limits, and pricing.
+
+5.3 Key System Workflows
+--------------------------------------------------------------------------------
+Workflow A: User Authentication & Onboarding
+1. User submits email and password on mobile app (`POST /v1/auth/register`).
+2. Server validates email, hashes password with Bcrypt, generates 6-digit OTP, stores code
+   in `otp_verifications` table, and sends transactional email via SMTP.
+3. User enters OTP on mobile (`POST /v1/auth/verify-otp`). Server validates code and returns
+   access JWT (15-min expiry) and refresh JWT (30-day expiry).
+4. User selects training goals and primary sport, persisted to `users` and `user_sport_preferences`.
+
+Workflow B: Video Upload & Ingestion
+1. Mobile requests upload URL (`POST /v1/videos/presign`).
+2. Server generates unique S3 key or local storage path and returns presigned PUT URL.
+3. Mobile uploads raw video binary directly to storage.
+4. Mobile notifies backend of upload completion (`POST /v1/videos/user`).
+5. Backend enqueues `validate_video_task` to Celery (or executes eagerly).
+6. Worker resolves FFprobe/OpenCV, validates frame rate, dimensions, duration, extracts a JPEG
+   thumbnail at 1.0s, transcodes to standardized H.264 MP4, and marks video status as `ready`.
+
+Workflow C: AI Pose Analysis & Report Generation
+1. Mobile initiates analysis (`POST /v1/analyses`) with `user_video_id` and `reference_video_id`.
+2. Backend creates `AIAnalysis` record with status `queued` and enqueues `run_analysis_task`.
+3. Celery worker executes `backend/ai/pipeline.py`:
+   - MediaPipe Vision Tasks extracts 33 landmarks for every video frame at 30 fps.
+   - Worker tracks primary athlete, normalizes coordinates, canonicalizes lateral orientation.
+   - Worker runs `fastdtw` to compute optimal non-linear temporal alignment path.
+   - Worker computes 7 biomechanical sub-scores, identifies top 8 worst moments.
+   - Worker invokes OpenAI GPT (or offline rule fallback) to generate coaching narrative.
+4. Worker saves `AIReport` and updates `AIAnalysis` status to `completed` (progress 100%).
+5. Worker updates user achievements and streak metrics.
+6. Mobile polls status (`GET /v1/analyses/{id}`) and transitions to Report Screen upon completion.
+
+Workflow D: In-App Purchase & Pro Unlock
+1. User taps "Unlock Pro ($5 Lifetime)" in mobile app.
+2. Flutter `in_app_purchase` triggers Google Play Billing bottom sheet for `ekkou_pro_lifetime`.
+3. Upon successful Google Play purchase, mobile transmits purchase token (`POST /v1/subscriptions/google/verify`).
+4. Backend contacts Google Play Developer API via service account credentials, validates receipt,
+   and activates lifetime Pro status in the database.
+
+
+################################################################################
+# 6. CONFIGURATION & ENVIRONMENT VARIABLES
+################################################################################
+
+6.1 Environment Variables Specification
+--------------------------------------------------------------------------------
+The backend and worker services are configured via `.env` (or environment variables).
+Below is the exhaustive catalog of recognized configuration keys:
+
+Variable Name                     Default Value                   Description
+--------------------------------------------------------------------------------
+APP_NAME                          EkkoU                           Application display name
+APP_ENV                           development                     Environment (development, staging, production)
+DEBUG                             true                            Debug mode flag (enables verbose logs)
+SECRET_KEY                        change-me                       Application secret key for security operations
+API_V1_PREFIX                     /v1                             Prefix for API version 1 routes
+DATABASE_URL                      postgresql+asyncpg://...        Async PostgreSQL connection string
+DATABASE_URL_SYNC                 postgresql+psycopg://...        Sync PostgreSQL connection string (Celery)
+USE_SQLITE                        false                           Toggle SQLite for zero-dependency dev
+SQLITE_PATH                       ./data/sportsanalyzer.db        Filesystem path to SQLite database file
+REDIS_URL                         redis://localhost:6379/0        Redis URL for cache and rate limiting
+CELERY_BROKER_URL                 redis://localhost:6379/1        Redis DB 1 for Celery task broker
+CELERY_RESULT_BACKEND             redis://localhost:6379/2        Redis DB 2 for Celery task results
+CELERY_TASK_ALWAYS_EAGER          false                           If true, runs Celery tasks synchronously in-process
+MAX_CONCURRENT_ANALYSES           32                              Maximum concurrent AI analyses permitted
+CATALOG_CACHE_TTL_SECONDS         300                             TTL (seconds) for caching sports catalog
+JWT_SECRET_KEY                    change-me-jwt                   Cryptographic signing secret for JWT tokens
+JWT_ALGORITHM                     HS256                           Hashing algorithm for JWT tokens
+ACCESS_TOKEN_EXPIRE_MINUTES       15                              Lifespan of access tokens in minutes
+REFRESH_TOKEN_EXPIRE_DAYS         30                              Lifespan of refresh tokens in days
+AWS_ACCESS_KEY_ID                 (empty)                         AWS IAM Access Key ID
+AWS_SECRET_ACCESS_KEY             (empty)                         AWS IAM Secret Access Key
+AWS_REGION                        us-east-1                       AWS region for S3 and infrastructure
+S3_BUCKET_NAME                    sportsanalyzer-videos           AWS S3 bucket name for video storage
+S3_ENDPOINT_URL                   (empty)                         Custom S3 endpoint (e.g. MinIO, Cloudflare R2)
+USE_LOCAL_STORAGE                 true                            Toggle local disk storage instead of S3
+LOCAL_STORAGE_PATH                ./uploads                       Local directory for uploaded videos
+STRIPE_SECRET_KEY                 (empty)                         Stripe API secret key
+STRIPE_WEBHOOK_SECRET             (empty)                         Stripe webhook endpoint signing secret
+STRIPE_PUBLISHABLE_KEY            (empty)                         Stripe frontend publishable key
+GOOGLE_CLIENT_ID                  (empty)                         Google OAuth 2.0 Web Client ID
+APPLE_CLIENT_ID                   (empty)                         Apple OAuth Client ID
+GOOGLE_PLAY_PACKAGE_NAME          com.sportsanalyzer.sportsanalyzer Android application package ID
+GOOGLE_PLAY_SERVICE_ACCOUNT_FILE  (empty)                         Path to Google Cloud service account JSON
+GOOGLE_PLAY_PRODUCT_ID            ekkou_pro_lifetime              Google Play In-App Product SKU ($5 lifetime)
+OPENAI_API_KEY                    (empty)                         OpenAI API Key for GPT coaching narratives
+SMTP_HOST                         (empty)                         SMTP server host (e.g. smtp.gmail.com)
+SMTP_PORT                         587                             SMTP server port (TLS)
+SMTP_USER                         (empty)                         SMTP authentication username
+SMTP_PASSWORD                     (empty)                         SMTP authentication password / app password
+EMAIL_FROM                        noreply@ekkou.com               Sender email address on outbound emails
+ADMIN_URL                         https://ekkou.tech/admin        Public URL to admin portal
+API_PUBLIC_URL                    https://ekkou.tech/api          Public base URL to API gateway
+MOBILE_DEEP_LINK                  ekkou://                        Custom URI scheme for mobile deep linking
+CORS_ORIGINS                      localhost, 127.0.0.1, etc.      Comma-separated allowed CORS origins
+MAX_UPLOAD_BYTES                  157286400 (150 MB)              Maximum file upload payload size
+
+6.2 Mobile Compile-Time Dart Defines
+--------------------------------------------------------------------------------
+Passed via `--dart-define` during `flutter build` or `flutter run`:
+- `API_BASE_URL`: Full base URL to API v1 (e.g., `https://ekkou.tech/sportsanalyzer/api/v1`).
+- `GOOGLE_SERVER_CLIENT_ID`: Google OAuth Web Client ID for Android/iOS token verification.
+- `GOOGLE_PLAY_PRODUCT_ID`: Product SKU (`ekkou_pro_lifetime`).
+- `PRIVACY_URL`: Production URL for Privacy Policy (`https://ekkou.tech/privacy.html`).
+- `TERMS_URL`: Production URL for Terms of Service (`https://ekkou.tech/terms.html`).
+
+6.3 Default Ports & Base URLs
+--------------------------------------------------------------------------------
+- FastAPI Internal Backend: `http://localhost:8000` (Swagger docs: `http://localhost:8000/docs`)
+- WAMP / Apache Ingress: `http://localhost` (or server IP `http://149.102.159.253`)
+- API Reverse Proxy Gateway: `http://localhost/sportsanalyzer/api/v1`
+- PHP Admin Panel: `http://localhost/sportsanalyzer/admin/`
+- Next.js Admin Panel (Dev): `http://localhost:3000`
+- PostgreSQL Port: `5432`
+- Redis Port: `6379`
+
+
+################################################################################
+# 7. SETUP, LOCAL EXECUTION & USAGE GUIDE
+################################################################################
+
+7.1 Prerequisites
+--------------------------------------------------------------------------------
+- Windows Development Environment:
+  * Windows 10/11 with PowerShell 5.1 or PowerShell 7+
+  * Python 3.12 (64-bit) installed and added to PATH
+  * Flutter SDK 3.x (with Android SDK / Android Studio configured)
+  * WAMP Server (Apache 2.4+ and PHP 8.1+ with cURL extension enabled)
+  * FFmpeg (or run `.\scripts\install-ffmpeg.ps1` to auto-install)
+- Alternative Docker Environment (Linux/macOS/Windows WSL2):
+  * Docker Desktop 24+ and Docker Compose v2
+
+7.2 Local Execution Quick Start (Windows — Zero Docker / SQLite)
+--------------------------------------------------------------------------------
+Step 1: First-Time Automatic Setup
+Open PowerShell in the workspace root (`D:\sportsanalyzer`):
+```powershell
+.\start.ps1
+```
+What `start.ps1` accomplishes:
+- Validates Python 3.12 and Flutter installations.
+- Creates Python virtual environment at `backend\.venv`.
+- Installs dependencies from `backend\requirements-dev.txt`.
+- Initializes local SQLite database (`backend\data\sportsanalyzer.db`).
+- Seeds default roles, subscription plans, sports taxonomy, and dev admin account.
+- Launches FastAPI on `http://127.0.0.1:8000` and opens the PHP Admin panel.
+
+Step 2: Seed Professional Reference Videos
+To enable Pro Library comparisons, populate sample reference clips:
+```powershell
+cd backend
+python scripts/seed_reference_videos.py
+```
+
+Step 3: Daily Routine Start
+To resume development on subsequent days:
+```powershell
+.\run.ps1
+```
+
+7.3 Running the Mobile Client (Flutter)
+--------------------------------------------------------------------------------
+From repo root:
+```powershell
+.\run-mobile.ps1
+```
+Or directly from the `mobile/` directory:
+```powershell
+cd mobile
+flutter pub get
+# Running against local host on Android Emulator:
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/v1
+# Running against physical device on local Wi-Fi:
+flutter run --dart-define=API_BASE_URL=http://YOUR_LAN_IP:8000/v1
+```
+
+7.4 Building Release Artifacts for Android
+--------------------------------------------------------------------------------
+Building Standalone Debug/Release APK:
+```powershell
+.\build-apk.ps1
+```
+Output: `mobile/build/app/outputs/flutter-apk/app-debug.apk`
+
+Building Google Play App Bundle (AAB):
+```powershell
+# Generate signing key (first-time only):
+.\scripts\create-android-keystore.ps1
+# Build release bundle:
+$env:GOOGLE_SERVER_CLIENT_ID = "YOUR_CLIENT_ID.apps.googleusercontent.com"
+.\build-aab.ps1
+```
+Output: `mobile/build/app/outputs/bundle/release/app-release.aab`
+
+7.5 Docker Multi-Container Execution (Production / Staging)
+--------------------------------------------------------------------------------
+To run the full stack with PostgreSQL 16, Redis 7, Celery Worker, FastAPI, and Admin:
+```bash
+docker compose up -d --build
+```
+Verify container health:
+```bash
+docker compose ps
+```
+
+7.6 Running Automated Tests & AI Benchmarks
+--------------------------------------------------------------------------------
+1. Running Pytest Suite (Backend & Auth):
+```powershell
+cd backend
+pytest tests/test_api.py tests/test_auth.py -v
+```
+2. Running 150-Video AI Accuracy Benchmark:
+```powershell
+cd backend
+pytest tests/test_ai_benchmark.py -v
+```
+3. Running Flutter Unit and Widget Tests:
+```powershell
+cd mobile
+flutter test
+```
+
+7.7 Default Credentials & Access Endpoints
+--------------------------------------------------------------------------------
+- Admin Portal URL: `http://localhost/sportsanalyzer/admin/`
+  * Admin Email: `admin@ekkou.com`
+  * Admin Password: `Admin123!`
+- API Documentation: `http://localhost:8000/docs`
+- Health Probe: `http://localhost:8000/health`
+- Reverse Proxy Public Gateway: `http://localhost/sportsanalyzer/api/v1`
+
+
+################################################################################
+# 8. TECHNICAL DEBT, DEPRECATIONS & MODERNIZATION NOTES
+################################################################################
+
+8.1 Dual Admin Implementations & CI/CD Inconsistency
+--------------------------------------------------------------------------------
+- Finding: The repository maintains two parallel admin portals:
+  1. `admin/`: Native PHP 8+ portal optimized for WAMP/Apache deployment.
+  2. `admin-next/`: Next.js 14 / TypeScript / React portal.
+- Technical Debt / Risk: The GitHub Actions CI script (`.github/workflows/ci.yml`, line 70)
+  executes:
+  ```yaml
+  working-directory: admin
+  run: |
+    npm install
+    npm run build
+  ```
+  However, `admin/` is a PHP codebase without a `package.json`! The Next.js package resides
+  in `admin-next/`. As a result, standard CI builds for the admin job will fail unless
+  the directory is corrected to `admin-next` or updated to test the PHP portal.
+
+8.2 Hardcoded Server IP Addresses
+--------------------------------------------------------------------------------
+- Finding: The static IP address `149.102.159.253` is hardcoded across multiple core files:
+  * `backend/app/main.py` (CORS origins and regex)
+  * `backend/app/core/config.py` (CORS settings)
+  * `admin/config.php` (Default API URL fallback)
+  * `mobile/lib/core/config.dart` (`devHttpApiV1` constant)
+  * `build-apk.ps1` (`$apiUrl`)
+  * `deploy/public-api.env`, `wamp-api-proxy.conf`, `ekkou-tech-apache.conf`
+- Recommendation: Abstract all hostnames and IPs into environment variables (`API_PUBLIC_URL`,
+  `CORS_ALLOWED_HOSTS`, `--dart-define=API_BASE_URL`) to allow seamless migration between staging,
+  cloud providers, or different IP assignments without code edits.
+
+8.3 Passlib & Bcrypt Deprecation Warnings in Python 3.12+
+--------------------------------------------------------------------------------
+- Finding: `backend/requirements.txt` specifies `passlib[bcrypt]==1.7.4` alongside `bcrypt==4.2.1`.
+- Technical Debt / Risk: `passlib` has not published a release since 2020 and uses internal
+  version detection logic that breaks or raises noisy deprecation warnings with `bcrypt >= 4.0.0`.
+- Recommendation: Transition authentication password hashing to native `pwd_context` or directly
+  use Python's `bcrypt` package (`bcrypt.hashpw` and `bcrypt.checkpw`) or `argon2-cffi`.
+
+8.4 Python 3.12 vs 3.14 Pre-Release Artifacts
+--------------------------------------------------------------------------------
+- Finding: Compiled bytecode caches across `backend/app/` contain both `cpython-312.pyc` and
+  `cpython-314.pyc` artifacts.
+- Technical Debt / Risk: Developing or executing against Python 3.14 alpha/pre-release can cause
+  wheel incompatibilities with binary C-extensions like `mediapipe`, `opencv-python-headless`,
+  and `greenlet`.
+- Recommendation: Pin the development and production standard strictly to Python 3.12 LTS
+  via `.python-version` and purge all `.cpython-314.pyc` bytecode caches.
+
+8.5 Dual-Path Database Migrations
+--------------------------------------------------------------------------------
+- Finding: In `backend/app/main.py`, the function `_migrate_sqlite_columns()` performs raw SQL
+  `ALTER TABLE` statements at runtime when `USE_SQLITE=true`. Meanwhile, PostgreSQL relies on
+  Alembic scripts (`backend/alembic/versions/`).
+- Technical Debt / Risk: SQLite development databases and PostgreSQL production databases can
+  diverge in schema, column types, default values, or foreign key constraints.
+- Recommendation: Configure Alembic's `env.py` to support SQLite migrations directly
+  (using batch operations `batch_alter_table`) and remove runtime DDL alterations from `main.py`.
+
+8.6 Rate Limiting Volatility Without Redis
+--------------------------------------------------------------------------------
+- Finding: `RateLimitMiddleware` falls back to an in-memory dictionary `_buckets` when Redis
+  is unreachable or during local execution.
+- Technical Debt / Risk: In multi-worker Uvicorn environments or when workers restart, in-memory
+  rate limit counters reset to zero, allowing potential request bursting.
+- Recommendation: In production, ensure Redis connectivity is treated as a mandatory health
+  check requirement, or utilize an external API gateway (e.g. Cloudflare / Nginx / AWS WAF) for rate limiting.
+
+8.7 Large Binary Tracking in Git
+--------------------------------------------------------------------------------
+- Finding: `backend/ai/models/pose_landmarker_lite.task` (5.77 MB binary) is tracked directly
+  inside the Git repository tree.
+- Recommendation: Utilize Git LFS (Large File Storage) or download model assets during build/setup
+  via the existing `backend/scripts/download_pose_model.py` script to keep git repository clones lean.
+
+8.8 Mobile Desktop Boilerplate Folders
+--------------------------------------------------------------------------------
+- Finding: The Flutter project includes boilerplate directories for `linux/`, `macos/`, and
+  `windows/`. However, camera, video player, and in-app purchase plugins are only configured
+  for Android and iOS.
+- Recommendation: Clean up unused desktop targets with `flutter create --platforms=android,ios .`
+  to avoid developer confusion regarding platform support.
+
+================================================================================
+END OF AUDIT REPORT (xray.txt)
+================================================================================

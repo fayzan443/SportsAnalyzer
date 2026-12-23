@@ -1,0 +1,27 @@
+﻿Alias name: ekkou
+Creation date: 2 Oct 2026
+Entry type: PrivateKeyEntry
+Certificate chain length: 1
+Certificate[1]:
+Owner: CN=EkkoU, OU=Mobile, O=EkkoU, L=Unknown, ST=Unknown, C=US
+Issuer: CN=EkkoU, OU=Mobile, O=EkkoU, L=Unknown, ST=Unknown, C=US
+Serial number: 961d21c29bb7ceea
+Valid from: Fri Oct 02 18:27:22 PKT 2026 until: Tue Feb 17 18:27:22 PKT 2054
+Certificate fingerprints:
+	 SHA1: 91:E0:74:BE:4A:8F:49:2C:65:BE:1B:DD:C6:76:35:81:06:94:98:86
+	 SHA256: 84:5F:09:26:50:D8:0A:1F:73:0C:90:7C:98:82:F1:CE:59:AF:DF:69:67:79:1A:DA:76:56:DD:BB:8C:9B:7F:AB
+Signature algorithm name: SHA384withRSA
+Subject Public Key Algorithm: 2048-bit RSA key
+Version: 3
+
+Extensions: 
+
+#1: ObjectId: 2.5.29.14 Criticality=false
+SubjectKeyIdentifier [
+KeyIdentifier [
+0000: 17 C9 EF 4C B0 08 FA 47   6B DD 37 29 2D CC 0E C0  ...L...Gk.7)-...
+0010: A4 32 FB 83                                        .2..
+]
+]
+
+

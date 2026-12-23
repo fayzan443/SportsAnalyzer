@@ -1,0 +1,5 @@
+DirectoryIndex index.html
+Options -Indexes
+
+# Ensure HTML pages are served with correct type
+AddType text/html .html

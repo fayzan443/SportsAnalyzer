@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EkkoU - Upload Performance</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-error": "#690005",
+                    "surface-tint": "#b8d300",
+                    "surface-container-high": "#272a2b",
+                    "tertiary-container": "#e2e2e2",
+                    "primary": "#fffeff",
+                    "secondary-container": "#0264d3",
+                    "volt-green": "#d2f000",
+                    "on-surface": "#e1e3e4",
+                    "outline-muted": "rgba(144, 147, 120, 0.3)",
+                    "on-background": "#e1e3e4",
+                    "inverse-surface": "#e1e3e4",
+                    "secondary-fixed": "#d8e2ff",
+                    "outline-variant": "#454933",
+                    "on-tertiary-fixed": "#1a1c1c",
+                    "surface-container": "#1d2021",
+                    "background": "#111415",
+                    "data-blue": "#4b8eff",
+                    "surface-glass": "rgba(29, 32, 33, 0.6)",
+                    "on-primary": "#2c3400",
+                    "inverse-primary": "#576500",
+                    "on-error-container": "#ffdad6",
+                    "surface-dim": "#111415",
+                    "on-tertiary": "#2f3131",
+                    "on-secondary-container": "#e0e8ff",
+                    "surface-bright": "#373a3b",
+                    "error-container": "#93000a",
+                    "surface-variant": "#323536",
+                    "on-primary-fixed": "#191e00",
+                    "error": "#ffb4ab",
+                    "on-tertiary-fixed-variant": "#454747",
+                    "secondary": "#adc6ff",
+                    "primary-container": "#d2f000",
+                    "inverse-on-surface": "#2e3132",
+                    "on-tertiary-container": "#636465",
+                    "on-secondary-fixed-variant": "#004494",
+                    "on-secondary-fixed": "#001a41",
+                    "on-primary-container": "#5c6b00",
+                    "tertiary": "#ffffff",
+                    "on-secondary": "#002e69",
+                    "on-surface-variant": "#c6c9ac",
+                    "surface-ink": "#111415",
+                    "tertiary-fixed-dim": "#c6c6c7",
+                    "on-primary-fixed-variant": "#414c00",
+                    "surface": "#111415",
+                    "primary-fixed-dim": "#b8d300",
+                    "primary-fixed": "#d2f001",
+                    "secondary-fixed-dim": "#adc6ff",
+                    "outline": "#909379",
+                    "surface-container-low": "#191c1d",
+                    "tertiary-fixed": "#e2e2e2",
+                    "surface-container-lowest": "#0c0f10",
+                    "surface-container-highest": "#323536"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "lg": "24px",
+                    "gutter": "12px",
+                    "xs": "4px",
+                    "3xl": "64px",
+                    "xl": "32px",
+                    "2xl": "48px",
+                    "md": "16px",
+                    "container_margin": "16px",
+                    "sm": "8px"
+            },
+            "fontFamily": {
+                    "body-md": ["Inter"],
+                    "label-md": ["JetBrains Mono"],
+                    "label-sm": ["JetBrains Mono"],
+                    "headline-md": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "headline-lg": ["Inter"]
+            },
+            "fontSize": {
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                    "label-sm": ["10px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "headline-md": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "display-lg": ["64px", {"lineHeight": "1", "letterSpacing": "-0.04em", "fontWeight": "800"}],
+                    "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(29, 32, 33, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(144, 147, 120, 0.3);
+        }
+        .volt-glow {
+            filter: drop-shadow(0 0 12px rgba(210, 240, 0, 0.4));
+        }
+        .dashed-border {
+            background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' stroke='%23d2f000' stroke-width='2' stroke-dasharray='12%2c 12' stroke-dashoffset='0' stroke-linecap='square'/%3e%3c/svg%3e");
+        }
+        body {
+            background-color: #111415;
+            color: #e1e3e4;
+            overflow-x: hidden;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-md text-body-md antialiased min-h-screen pb-24">
+<!-- TopAppBar -->
+<header class="bg-surface-glass backdrop-blur-xl border-b border-outline-muted flex justify-between items-center px-container_margin py-sm w-full docked full-width top-0 sticky z-50">
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-volt-green active:scale-95 duration-200 cursor-pointer">analytics</span>
+<h1 class="font-display-lg text-headline-md tracking-tighter text-volt-green">EkkoU</h1>
+</div>
+<div class="w-10 h-10 rounded-full border border-outline-muted overflow-hidden active:scale-95 duration-200 cursor-pointer">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a high-performance athlete against a dark, moody background with subtle green rim lighting, matching the tech-focused and aggressive aesthetic of Volt Athletic AI. The subject's expression is focused and determined, with sharp details and high-contrast lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfQWzZM8rhIvqbai18t6uyGraAPD4Ujo2y_pD3LbgK4rRmY696u3iTp2mo3Dsc6W9v0t_XYZloOPYA428_wOqrolMoftXjiBXT8xFSAvjD4LAGsz4M-AwyKVImZawYViz5fr7qZsxWuQ9B93unveII2C5GSdgFpqfe6-sxlkBxS3fKI7DPm9bIsNcNDHHB7uIa5Btyb5Rp6VCNuGN9QCsuYWOb5Z5vNebDjt6AUYsKl45Vxo2ggspNUBp2j-4h2uONhvYfqQST88s"/>
+</div>
+</header>
+<main class="max-w-4xl mx-auto px-container_margin py-xl">
+<!-- Header Section -->
+<div class="mb-xl">
+<h2 class="font-headline-lg text-headline-lg mb-xs">Upload Your Performance</h2>
+<p class="text-on-surface-variant font-label-md">READY FOR KINEMATIC ANALYSIS</p>
+</div>
+<!-- Main Upload Bento Box -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-lg">
+<!-- Upload Area -->
+<div class="md:col-span-8 group relative rounded-xl dashed-border glass-panel h-[400px] flex flex-col items-center justify-center cursor-pointer hover:bg-surface-container transition-all duration-300" id="dropzone">
+<div class="absolute inset-0 bg-volt-green opacity-0 group-hover:opacity-5 transition-opacity duration-300"></div>
+<div class="flex flex-col items-center text-center p-xl">
+<div class="mb-lg volt-glow">
+<span class="material-symbols-outlined text-[64px] text-volt-green" style="font-variation-settings: 'wght' 300;">cloud_upload</span>
+</div>
+<h3 class="font-headline-md text-headline-md mb-xs">Tap to Upload</h3>
+<p class="text-on-surface-variant max-w-[280px]">Drag and drop your high-frame-rate training footage here (MP4, MOV)</p>
+<div class="mt-xl flex items-center gap-sm">
+<span class="px-md py-xs rounded-full bg-surface-variant border border-outline-muted text-label-sm uppercase font-label-sm">MAX 2GB</span>
+<span class="px-md py-xs rounded-full bg-surface-variant border border-outline-muted text-label-sm uppercase font-label-sm">4K SUPPORTED</span>
+</div>
+</div>
+<input class="hidden" id="fileInput" type="file"/>
+</div>
+<!-- Side Action Panel -->
+<div class="md:col-span-4 flex flex-col gap-lg">
+<!-- Record Now Card -->
+<button class="glass-panel rounded-xl p-lg flex flex-col items-center justify-center gap-md text-center active:scale-95 duration-200 group border-volt-green/20">
+<div class="w-16 h-16 rounded-full bg-volt-green flex items-center justify-center text-on-primary shadow-[0_0_20px_rgba(210,240,0,0.3)]">
+<span class="material-symbols-outlined text-[32px]" style="font-variation-settings: 'FILL' 1;">videocam</span>
+</div>
+<div>
+<h4 class="font-headline-md text-headline-md text-volt-green">Record Now</h4>
+<p class="text-on-surface-variant font-label-sm uppercase mt-xs">Direct Session Capture</p>
+</div>
+</button>
+<!-- Technical Specs Card -->
+<div class="glass-panel rounded-xl p-lg">
+<h4 class="font-label-md text-volt-green mb-md border-b border-outline-muted pb-sm">ANALYSIS SPECS</h4>
+<ul class="space-y-sm">
+<li class="flex justify-between text-label-sm">
+<span class="text-on-surface-variant uppercase">Frames</span>
+<span class="text-on-surface font-bold">60+ FPS RECOMMENDED</span>
+</li>
+<li class="flex justify-between text-label-sm">
+<span class="text-on-surface-variant uppercase">Lighting</span>
+<span class="text-on-surface font-bold">HIGH CONTRAST</span>
+</li>
+<li class="flex justify-between text-label-sm">
+<span class="text-on-surface-variant uppercase">Subject</span>
+<span class="text-on-surface font-bold">FULL BODY VISIBLE</span>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<!-- Recent Uploads Section -->
+<section class="mt-3xl">
+<div class="flex items-center justify-between mb-lg">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-volt-green">history</span>
+<h3 class="font-headline-md text-headline-md">Recent Uploads</h3>
+</div>
+<button class="text-volt-green font-label-sm uppercase hover:underline">View All Analysis</button>
+</div>
+<div class="space-y-md">
+<!-- Recent Item 1 -->
+<div class="glass-panel rounded-xl p-md flex items-center gap-lg hover:bg-surface-container transition-colors cursor-pointer group">
+<div class="relative w-32 h-20 rounded-lg overflow-hidden bg-surface-ink border border-outline-muted shrink-0">
+<img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" data-alt="A thumbnail for a sports analysis video showing an athlete in mid-sprint on a high-tech track. Superimposed neon green biomechanical vector lines highlight joints and movement paths. The aesthetic is futuristic and analytical, with deep dark shadows and glowing vibrant highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAunbMrGBtUqRNM5cwaJFdQTrBgnHv9aHPId9jpx-NepeqbJUjdV6hPRoPjk9IzVEu-5UgIL6eb7JiuattdqUc5H-AdfeyFsGBqKCGjWs00DH0HYe5WX3BviuuLmdPFdnCSMlQMJF1bJr1241IErOYg2YYu7fg-7AJi_R4JSwcegynnfiVaSHzKT0ShEGUwaeezjInuC9qc--WkRol6vXhClKlWY8ivnWo4SeOXgAgKKnmBS9Sn42B_j3DeNdKhC_Og2nyPGfN_FLw"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent"></div>
+<div class="absolute bottom-1 right-1 px-1 bg-background/60 rounded text-[10px] font-label-sm">0:14</div>
+</div>
+<div class="flex-grow">
+<h4 class="font-headline-md text-[18px]">Morning Sprint Mechanics</h4>
+<div class="flex items-center gap-md mt-1">
+<span class="text-label-sm text-on-surface-variant">OCT 24, 08:12 AM</span>
+<span class="flex items-center gap-xs text-volt-green font-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-volt-green animate-pulse"></span>
+                                ANALYZING
+                            </span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-volt-green transition-colors">chevron_right</span>
+</div>
+<!-- Recent Item 2 -->
+<div class="glass-panel rounded-xl p-md flex items-center gap-lg hover:bg-surface-container transition-colors cursor-pointer group">
+<div class="relative w-32 h-20 rounded-lg overflow-hidden bg-surface-ink border border-outline-muted shrink-0">
+<img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" data-alt="A cinematic thumbnail of a weightlifter performing a snatch, with glowing neon green tracking lines indicating the bar path. The background is a dark, professional gym setting with sharp, technical lighting and a premium high-contrast feel, reflecting elite athletic diagnostic environments." src="https://lh3.googleusercontent.com/aida-public/AB6AXuABSUYThRNpWKZOayCncU22mBxXHhL27i5NI81vNfDWM-qCHMikAysOIdyRPNpgnyBT89AdaJqKqIXsCprg3uoWIih79JCWXyx3qsSZvFZ1n8tGugHjZPIyhMoAk7Fj38SjuJO4m_XbX5Opy9tuZAb6DbqXZzBhmW4-Z6LXKAEOGhRH-0B2VZiIFXfq3mU1952x6bDc_i9nhveLd1E_h2jGaEd5cEK5yE4k3zhGFBdj8RXyCUSu6NiNJUDfbn5AFFvhSQrZIwePANs"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent"></div>
+<div class="absolute bottom-1 right-1 px-1 bg-background/60 rounded text-[10px] font-label-sm">0:08</div>
+</div>
+<div class="flex-grow">
+<h4 class="font-headline-md text-[18px]">Deadlift Path Analysis</h4>
+<div class="flex items-center gap-md mt-1">
+<span class="text-label-sm text-on-surface-variant">OCT 23, 05:45 PM</span>
+<span class="text-label-sm text-secondary font-label-sm uppercase">COMPLETE</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-volt-green transition-colors">chevron_right</span>
+</div>
+<!-- Recent Item 3 -->
+<div class="glass-panel rounded-xl p-md flex items-center gap-lg hover:bg-surface-container transition-colors cursor-pointer group">
+<div class="relative w-32 h-20 rounded-lg overflow-hidden bg-surface-ink border border-outline-muted shrink-0">
+<img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" data-alt="A low-light thumbnail capture of a basketball player's jump shot, illuminated by green diagnostic overlays that map body angles and release point. The style is sharp, medical-grade diagnostics meets high-end sports broadcasting, using dark ink-like textures and electric highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAkaZ-ptXEgaEDh_Tg8TJJv2ujuUzwtjqoUhUzIHaC55fOIEUaL4AYGw3q77ZF6EDvTOexMiBRqa9_4DZ6RsT06e8_O1Mo-qhNTbnfggdZ6ueaX8DSeX5JiMvanbNB4xkJfWBqSMS0EtmaPNOEzx6A4A6Zqz6bfp4kZy2V_pc2mjNcSY7mQchD7ITK4MPhYZPeaKbul42EImCjg2CUBJnO2ZrSGVuh9DrRJ9xjWOL_hlS8HC1tt1ldXvYYspo4PPks6IRsuDgf8vnk"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent"></div>
+<div class="absolute bottom-1 right-1 px-1 bg-background/60 rounded text-[10px] font-label-sm">0:21</div>
+</div>
+<div class="flex-grow">
+<h4 class="font-headline-md text-[18px]">Jump Shot Release Study</h4>
+<div class="flex items-center gap-md mt-1">
+<span class="text-label-sm text-on-surface-variant">OCT 21, 02:30 PM</span>
+<span class="text-label-sm text-secondary font-label-sm uppercase">COMPLETE</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-volt-green transition-colors">chevron_right</span>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="bg-surface-glass backdrop-blur-xl border-t border-outline-muted fixed bottom-0 w-full z-50 flex justify-around items-center h-20 pb-safe px-gutter">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">query_stats</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest mt-1">Analysis</span>
+</a>
+<a class="flex flex-col items-center justify-center text-volt-green scale-110 transition-transform active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">videocam</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest mt-1">Record</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">assessment</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest mt-1">Reports</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest mt-1">Profile</span>
+</a>
+</nav>
+<script>
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('fileInput');
+
+        dropzone.addEventListener('click', () => fileInput.click());
+
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('bg-surface-container-high');
+            dropzone.classList.add('scale-[1.01]');
+        });
+
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('bg-surface-container-high');
+            dropzone.classList.remove('scale-[1.01]');
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('bg-surface-container-high');
+            dropzone.classList.remove('scale-[1.01]');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                console.log('File detected:', files[0].name);
+                // In a real app, logic to start upload would go here
+                alert('Uploading performance: ' + files[0].name);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                alert('Uploading performance: ' + e.target.files[0].name);
+            }
+        });
+    </script>
+</body></html>

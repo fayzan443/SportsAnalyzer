@@ -1,0 +1,15 @@
+# Route all /sportsanalyzer/api/* traffic through the PHP gateway to FastAPI.
+# IMPORTANT (WAMP): do NOT add AllowMethods / php_value here — they cause HTTP 500.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Pass Bearer tokens through to PHP (fcgid/CGI often strips Authorization).
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^(.*)$ proxy.php [QSA,L]
+</IfModule>
+
+# Fallback for environments where RewriteRule env is not enough.
+<IfModule mod_setenvif.c>
+  SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+</IfModule>

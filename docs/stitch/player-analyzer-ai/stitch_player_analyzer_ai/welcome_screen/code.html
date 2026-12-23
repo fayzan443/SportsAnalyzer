@@ -1,0 +1,225 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Elite Performance Lab | Master Your Motion</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&amp;family=JetBrains+Mono:wght@500&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=JetBrains+Mono:wght@100..900&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "secondary-container": "#4b8eff",
+                    "surface-variant": "#323536",
+                    "surface-container-high": "#282a2b",
+                    "inverse-primary": "#576500",
+                    "on-primary-fixed-variant": "#414c00",
+                    "on-primary-fixed": "#191e00",
+                    "tertiary": "#ffffff",
+                    "primary-fixed-dim": "#b8d300",
+                    "error": "#ffb4ab",
+                    "surface-container-low": "#191c1d",
+                    "surface": "#111415",
+                    "on-primary-container": "#5d6b00",
+                    "on-secondary-container": "#00285c",
+                    "on-error": "#690005",
+                    "outline-variant": "#454932",
+                    "on-error-container": "#ffdad6",
+                    "tertiary-fixed": "#e5e2e1",
+                    "on-tertiary-fixed": "#1c1b1b",
+                    "on-tertiary": "#313030",
+                    "surface-tint": "#b8d300",
+                    "tertiary-container": "#e5e2e1",
+                    "error-container": "#93000a",
+                    "on-surface-variant": "#c6c9ab",
+                    "secondary-fixed": "#d8e2ff",
+                    "on-surface": "#e1e3e4",
+                    "inverse-on-surface": "#2e3132",
+                    "secondary": "#adc6ff",
+                    "on-tertiary-container": "#656464",
+                    "primary-fixed": "#d2f000",
+                    "tertiary-fixed-dim": "#c8c6c5",
+                    "surface-bright": "#373a3b",
+                    "on-primary": "#2c3400",
+                    "outline": "#909378",
+                    "surface-container": "#1d2021",
+                    "background": "#111415",
+                    "on-secondary": "#002e69",
+                    "inverse-surface": "#e1e3e4",
+                    "secondary-fixed-dim": "#adc6ff",
+                    "surface-container-lowest": "#0c0f10",
+                    "primary-container": "#d2f000",
+                    "primary": "#ffffff",
+                    "on-tertiary-fixed-variant": "#474646",
+                    "surface-container-highest": "#323536",
+                    "on-background": "#e1e3e4",
+                    "on-secondary-fixed-variant": "#004493",
+                    "on-secondary-fixed": "#001a41",
+                    "surface-dim": "#111415"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gutter": "12px",
+                    "xs": "4px",
+                    "container_margin": "16px",
+                    "unit": "8px",
+                    "2xl": "48px",
+                    "3xl": "64px",
+                    "xl": "32px",
+                    "lg": "24px",
+                    "md": "16px",
+                    "sm": "8px"
+            },
+            "fontFamily": {
+                    "body-md": ["Inter"],
+                    "label-sm": ["JetBrains Mono"],
+                    "body-lg": ["Inter"],
+                    "label-md": ["JetBrains Mono"],
+                    "headline-md": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "display-lg-mobile": ["Inter"]
+            },
+            "fontSize": {
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "display-lg-mobile": ["36px", {"lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "800"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(25, 28, 29, 0.7);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .gradient-overlay {
+            background: linear-gradient(to top, #111415 0%, rgba(17, 20, 21, 0.4) 40%, transparent 100%);
+        }
+        .text-volt { color: #dfff00; }
+        .bg-volt { background-color: #dfff00; }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md overflow-hidden">
+<!-- Hero Background Wrapper -->
+<div class="relative w-full h-screen overflow-hidden">
+<!-- Main Athlete Image (Darkened) -->
+<div class="absolute inset-0 w-full h-full bg-cover bg-center scale-105" data-alt="A cinematic, high-contrast shot of a professional sprinter mid-stride on a dark, rainy track. The lighting is dramatic, highlighting the muscle definition and movement with a cool blue and sharp white rim light. The atmosphere is intense and focused, capturing the high-performance spirit of elite sports. Deep blacks dominate the scene, punctuated by technical UI overlays and subtle glowing green tracking points on the athlete's joints." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBNQzi_oYdlV92pUHh_ZgTeQcgRk6lrG3E1EOTCzL5csPi6iNXvhLiJ_B2eoGDqKMCrBSpmeH8UITLOfymp9RPN312y-RtNQKdUluXc2nc6Ta4diDgBd59iInGjraxdDRV27KL-NeFoXeKDRZJT-IfA3RrG1KrsFU2xGp6CRS4WTHuNMhNPORuoIawhAG6ZEhGoHLXauzYPJDEL1psXEp3EBEpFXL6g9hIKqnFGQvQ6amzFZGTKVaHGog6roONuoku0HvxZykZV-2s')">
+</div>
+<!-- Darkening & Gradient Overlays -->
+<div class="absolute inset-0 bg-black/40"></div>
+<div class="absolute inset-0 gradient-overlay"></div>
+<!-- Atmospheric AI Layer -->
+
+<!-- Top Bar (Suppressed Shell - Branding Only) -->
+<header class="fixed top-0 left-0 w-full h-20 px-container_margin flex items-center justify-between z-50">
+<div class="flex items-center gap-sm">
+<span class="font-headline-md text-headline-md font-bold tracking-tighter text-primary">EkkoU</span>
+</div>
+<div class="flex items-center gap-md">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest">Protocol V4.2</span>
+</div>
+</header>
+<!-- Centered Branding Accent (Crosshair Motif) -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
+<div class="w-96 h-96 border-[0.5px] border-white rounded-full flex items-center justify-center">
+<div class="w-64 h-64 border-[0.5px] border-white/50 rounded-full flex items-center justify-center">
+<div class="w-1 bg-volt h-8 absolute top-0"></div>
+<div class="w-1 bg-volt h-8 absolute bottom-0"></div>
+<div class="h-1 bg-volt w-8 absolute left-0"></div>
+<div class="h-1 bg-volt w-8 absolute right-0"></div>
+</div>
+</div>
+</div>
+<!-- Main Welcome Content Card -->
+<main class="absolute bottom-0 left-0 w-full p-container_margin md:p-xl z-40">
+<div class="max-w-xl mx-auto md:mx-0 glass-panel p-lg md:p-xl rounded-xl shadow-2xl transition-all duration-500 transform translate-y-0 opacity-100" style="opacity: 1; transform: translateY(0px); transition: 0.8s cubic-bezier(0.16, 1, 0.3, 1);">
+<!-- Data Tag -->
+<div class="flex items-center gap-xs mb-md">
+<div class="w-2 h-2 rounded-full bg-volt animate-pulse"></div>
+<span class="font-label-sm text-label-sm text-volt uppercase tracking-widest">System Ready: Scanning</span>
+</div>
+<!-- Headline -->
+<h1 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-primary mb-sm leading-[1.1]">
+                    Master Your <br> <span class="text-volt italic">Motion</span>
+</h1>
+<!-- Subtext -->
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-xl max-w-md">
+                    AI-powered biomechanics analysis for elite performance. Decipher the physics of speed and precision.
+                </p>
+<!-- Actions -->
+<div class="flex flex-col sm:flex-row gap-md items-stretch">
+<button class="bg-volt text-black font-label-md text-label-md px-xl py-md rounded-lg font-bold transition-all duration-200 active:scale-95 hover:brightness-110 flex items-center justify-center gap-sm group">
+                        Get Started
+                        <span class="material-symbols-outlined text-[20px] transition-transform group-hover:translate-x-1">arrow_forward</span>
+</button>
+<button class="border border-outline text-primary font-label-md text-label-md px-xl py-md rounded-lg font-bold transition-all duration-200 active:scale-95 hover:bg-white/5 flex items-center justify-center">
+                        Login
+                    </button>
+</div>
+<!-- Technical Specs / Micro-data -->
+<div class="mt-xl pt-lg border-t border-white/10 flex justify-between items-center">
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-on-surface-variant/60 uppercase">Neural Processing</span>
+<span class="font-label-sm text-label-sm text-on-surface">120 FPS Real-time</span>
+</div>
+<div class="flex flex-col text-right">
+<span class="font-label-sm text-[10px] text-on-surface-variant/60 uppercase">Accuracy Rate</span>
+<span class="font-label-sm text-label-sm text-volt">99.8% Precision</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Side Indicators -->
+<div class="hidden md:flex fixed right-xl top-1/2 -translate-y-1/2 flex-col gap-xl items-center z-40">
+<div class="flex flex-col items-center gap-sm">
+<span class="font-label-sm text-[10px] [writing-mode:vertical-lr] rotate-180 text-on-surface-variant">SCROLL TO ANALYZE</span>
+<div class="w-[1px] h-24 bg-gradient-to-b from-volt to-transparent"></div>
+</div>
+</div>
+</div>
+<!-- Scripts for micro-interactions -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Mouse move parallax effect for background
+            const bg = document.querySelector('.scale-105');
+            document.addEventListener('mousemove', (e) => {
+                const moveX = (e.clientX - window.innerWidth / 2) * 0.01;
+                const moveY = (e.clientY - window.innerHeight / 2) * 0.01;
+                bg.style.transform = `translate(${moveX}px, ${moveY}px) scale(1.05)`;
+            });
+
+            // Entry animation trigger
+            const panel = document.querySelector('.glass-panel');
+            panel.style.opacity = '0';
+            panel.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                panel.style.transition = 'all 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
+                panel.style.opacity = '1';
+                panel.style.transform = 'translateY(0)';
+            }, 300);
+        });
+    </script>
+
+
+</body></html>

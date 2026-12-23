@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI Processing | EkkoU</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-error": "#690005",
+                    "surface-tint": "#b8d300",
+                    "surface-container-high": "#272a2b",
+                    "tertiary-container": "#e2e2e2",
+                    "primary": "#fffeff",
+                    "secondary-container": "#0264d3",
+                    "volt-green": "#d2f000",
+                    "outline-muted": "rgba(144, 147, 120, 0.3)",
+                    "on-background": "#e1e3e4",
+                    "inverse-surface": "#e1e3e4",
+                    "secondary-fixed": "#d8e2ff",
+                    "outline-variant": "#454933",
+                    "on-tertiary-fixed": "#1a1c1c",
+                    "surface-container": "#1d2021",
+                    "background": "#111415",
+                    "data-blue": "#4b8eff",
+                    "surface-glass": "rgba(29, 32, 33, 0.6)",
+                    "on-primary": "#2c3400",
+                    "inverse-primary": "#576500",
+                    "on-error-container": "#ffdad6",
+                    "surface-dim": "#111415",
+                    "on-tertiary": "#2f3131",
+                    "on-secondary-container": "#e0e8ff",
+                    "surface-bright": "#373a3b",
+                    "error-container": "#93000a",
+                    "surface-variant": "#323536",
+                    "on-primary-fixed": "#191e00",
+                    "error": "#ffb4ab",
+                    "on-tertiary-fixed-variant": "#454747",
+                    "secondary": "#adc6ff",
+                    "primary-container": "#d2f000",
+                    "inverse-on-surface": "#2e3132",
+                    "on-tertiary-container": "#636465",
+                    "on-secondary-fixed-variant": "#004494",
+                    "on-secondary-fixed": "#001a41",
+                    "on-primary-container": "#5c6b00",
+                    "tertiary": "#ffffff",
+                    "on-secondary": "#002e69",
+                    "on-surface-variant": "#c6c9ac",
+                    "surface-ink": "#111415",
+                    "tertiary-fixed-dim": "#c6c6c7",
+                    "on-primary-fixed-variant": "#414c00",
+                    "surface": "#111415",
+                    "primary-fixed-dim": "#b8d300",
+                    "primary-fixed": "#d2f001",
+                    "secondary-fixed-dim": "#adc6ff",
+                    "outline": "#909379",
+                    "surface-container-low": "#191c1d",
+                    "tertiary-fixed": "#e2e2e2",
+                    "surface-container-lowest": "#0c0f10",
+                    "surface-container-highest": "#323536"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "lg": "24px",
+                    "gutter": "12px",
+                    "xs": "4px",
+                    "3xl": "64px",
+                    "xl": "32px",
+                    "2xl": "48px",
+                    "md": "16px",
+                    "container_margin": "16px",
+                    "sm": "8px"
+            },
+            "fontFamily": {
+                    "body-md": ["Inter"],
+                    "label-md": ["JetBrains Mono"],
+                    "label-sm": ["JetBrains Mono"],
+                    "headline-md": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "headline-lg": ["Inter"]
+            },
+            "fontSize": {
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                    "label-sm": ["10px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "headline-md": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "display-lg": ["64px", {"lineHeight": "1", "letterSpacing": "-0.04em", "fontWeight": "800"}],
+                    "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #111415;
+            color: #e1e3e4;
+            overflow-x: hidden;
+        }
+        .glass-panel {
+            background: rgba(29, 32, 33, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(144, 147, 120, 0.2);
+        }
+        .volt-glow {
+            filter: drop-shadow(0 0 12px rgba(210, 240, 0, 0.4));
+        }
+        .grid-bg {
+            background-image: 
+                linear-gradient(rgba(210, 240, 0, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(210, 240, 0, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        @keyframes scan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+        .scanline {
+            background: linear-gradient(to bottom, transparent, rgba(210, 240, 0, 0.2), transparent);
+            height: 100px;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            animation: scan 4s linear infinite;
+        }
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-md text-body-md min-h-screen flex flex-col items-center">
+<!-- Fixed Scanning Background Layer -->
+<div class="fixed inset-0 grid-bg pointer-events-none opacity-40"></div>
+<div class="scanline"></div>
+<!-- Top Navigation (Shell Implementation) -->
+<header class="docked full-width top-0 sticky z-50 bg-surface-glass backdrop-blur-xl border-b border-outline-muted flex justify-between items-center px-container_margin py-sm w-full">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-volt-green font-headline-md text-headline-md hover:opacity-80 transition-opacity cursor-pointer active:scale-95 duration-200">analytics</span>
+<h1 class="font-display-lg text-headline-md tracking-tighter text-volt-green">EkkoU</h1>
+</div>
+<div class="w-10 h-10 rounded-full border border-volt-green overflow-hidden hover:opacity-80 transition-opacity cursor-pointer active:scale-95 duration-200">
+<img class="w-full h-full object-cover" data-alt="A cinematic portrait of a professional athlete in high-contrast dark lighting, subtle volt green light highlights on their profile, sharp focus on facial intensity, professional photography style for an AI sports app." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBPsH9fAk2D_tInX6y_tqIVkzAEs3tDOBG67_bPxsMYLD482RICtOWlAa2yBFfkr02Dvm1HKpkevZ7_cuQFL8FYJcQ9muJxuFVyrV565V8Nb5lEN4xEQ03klUZA1_h3bfmtEAAok29rRtYx1ZOroTnhpIOD2zmGlLR9BJwXdf7_KCumyNxFjEtew9sph2Ln_E4DGivMGcWR_4eSAIyLHz5j0v-k-88PQeIelDXbhPMvhZ7HLF77edWrgLg_NIi96kyCNN6VKkP3IU"/>
+</div>
+</header>
+<main class="flex-grow w-full max-w-4xl px-md pt-3xl pb-32 relative z-10">
+<!-- AI Processing Header -->
+<div class="text-center mb-xl">
+<h2 class="font-headline-lg text-headline-lg text-white mb-xs tracking-tight">AI Processing</h2>
+<p class="font-label-md text-on-surface-variant uppercase">Synchronizing Neural Engine...</p>
+</div>
+<!-- Main Bento Canvas -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-lg">
+<!-- Central Processing Card -->
+<div class="md:col-span-12 glass-panel p-xl rounded-xl flex flex-col items-center justify-center min-h-[400px] overflow-hidden relative">
+<!-- Background Visualization (Skeleton Overlay Concept) -->
+<div class="absolute inset-0 opacity-20 flex items-center justify-center pointer-events-none">
+<div class="w-full h-full" data-alt="A technical blueprint overlay of a human figure with highlighted skeletal joint nodes and neon green vector lines mapping movement paths, set against an inked dark background with data noise and grid textures." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCSPF12nCC5EUqG_JIpw4X9MTNM7g1uZCB03Fl2ObSL2ps1U3lonsno41RwUmMOOBOn6xzjU_cbm1GeOhaQ8Fa4-T5WlocIWxeOh24b0KtvrYPN-zRNDYBmHUiIxys1y_4DbEgL4ydfY86nl9YFV4695Hoyq2J-3kX7vi_3SupomjpNG-jDY3-vQvC0EkuD4_rW5Jzj51L4mEcqC-tOwDapZSHg9Vy2m_6ZQ4BQOLG13a4ycW49ZWhHlRp7i_ypJBXzzE_c0hz-Q2o')"></div>
+</div>
+<!-- Circular Progress Ring -->
+<div class="relative flex items-center justify-center mb-lg">
+<svg class="w-64 h-64 volt-glow">
+<circle class="text-surface-variant" cx="128" cy="128" fill="transparent" r="110" stroke="currentColor" stroke-width="8"></circle>
+<circle class="text-volt-green progress-ring__circle" cx="128" cy="128" fill="transparent" id="progress-ring" r="110" stroke="currentColor" stroke-dasharray="691.15" stroke-dashoffset="691.15" stroke-linecap="round" stroke-width="12"></circle>
+</svg>
+<div class="absolute flex flex-col items-center">
+<span class="font-display-lg text-headline-lg text-white" id="percentage">0%</span>
+<span class="font-label-sm text-volt-green">ANALYZING</span>
+</div>
+</div>
+<p class="font-headline-md text-headline-md text-white text-center h-8" id="status-text">Detecting Keypoints</p>
+<div class="mt-md flex gap-xs">
+<div class="w-1.5 h-1.5 rounded-full bg-volt-green animate-pulse"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-volt-green animate-pulse" style="animation-delay: 0.2s"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-volt-green animate-pulse" style="animation-delay: 0.4s"></div>
+</div>
+</div>
+<!-- Technical Logs Bento Block -->
+<div class="md:col-span-8 glass-panel p-lg rounded-xl">
+<div class="flex items-center justify-between mb-md">
+<h3 class="font-label-md text-white">SYSTEM_LOGS</h3>
+<span class="font-label-sm text-volt-green">LIVE_STREAM</span>
+</div>
+<div class="space-y-sm font-label-sm h-32 overflow-hidden" id="log-container">
+<!-- Logs injected by JS -->
+</div>
+</div>
+<!-- Performance Metrics Bento Block -->
+<div class="md:col-span-4 glass-panel p-lg rounded-xl">
+<h3 class="font-label-md text-white mb-md">RESOURCES</h3>
+<div class="space-y-md">
+<div>
+<div class="flex justify-between font-label-sm mb-xs">
+<span class="text-on-surface-variant">CPU_USAGE</span>
+<span class="text-volt-green">88%</span>
+</div>
+<div class="h-1 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-volt-green w-[88%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-sm mb-xs">
+<span class="text-on-surface-variant">LATENCY</span>
+<span class="text-volt-green">12ms</span>
+</div>
+<div class="h-1 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-volt-green w-[15%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-sm mb-xs">
+<span class="text-on-surface-variant">NEURAL_TEMP</span>
+<span class="text-volt-green">42°C</span>
+</div>
+<div class="h-1 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-volt-green w-[42%]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Shell -->
+<nav class="fixed bottom-0 w-full z-50 bg-surface-glass backdrop-blur-xl border-t border-outline-muted flex justify-around items-center h-20 pb-safe px-gutter">
+<div class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-90 duration-200">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest mt-1">Home</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-90 duration-200">
+<span class="material-symbols-outlined">query_stats</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest mt-1">Analysis</span>
+</div>
+<!-- Active Tab: Record (Since we are on a processing screen) -->
+<div class="flex flex-col items-center justify-center text-volt-green scale-110 transition-transform active:scale-90 duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">videocam</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest mt-1">Record</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-90 duration-200">
+<span class="material-symbols-outlined">assessment</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest mt-1">Reports</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-90 duration-200">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest mt-1">Profile</span>
+</div>
+</nav>
+<script>
+        // Progress Logic
+        const circle = document.getElementById('progress-ring');
+        const percentageText = document.getElementById('percentage');
+        const statusText = document.getElementById('status-text');
+        const radius = circle.r.baseVal.value;
+        const circumference = radius * 2 * Math.PI;
+
+        circle.style.strokeDasharray = `${circumference} ${circumference}`;
+        circle.style.strokeDashoffset = circumference;
+
+        let progress = 0;
+        const statuses = [
+            "Initializing Vision Core",
+            "Detecting Keypoints",
+            "Analyzing Joint Angles",
+            "Mapping Vector Paths",
+            "Calculating Power Output",
+            "Optimizing Feedback",
+            "Finalizing Metrics"
+        ];
+
+        const logContainer = document.getElementById('log-container');
+        const logs = [
+            "[INFO] CV Pipeline Initialized",
+            "[DATA] Received 60FPS Video Stream",
+            "[PROC] Tracking 17 Human Keypoints",
+            "[CALC] Knee Extension Angle: 164.2°",
+            "[CALC] Hip Flexion detected",
+            "[INFO] Analyzing kinematic chain",
+            "[DATA] High velocity frame captured",
+            "[PROC] Normalizing data points",
+            "[SYS] GPU Acceleration Active",
+            "[WARN] Low light detected on left limb",
+            "[INFO] Correcting skeletal occlusion"
+        ];
+
+        function setProgress(percent) {
+            const offset = circumference - (percent / 100 * circumference);
+            circle.style.strokeDashoffset = offset;
+            percentageText.innerText = `${Math.round(percent)}%`;
+            
+            // Update status text based on progress
+            const statusIdx = Math.floor((percent / 100) * statuses.length);
+            if (statusIdx < statuses.length) {
+                statusText.innerText = statuses[statusIdx];
+            }
+        }
+
+        function addLog() {
+            const log = logs[Math.floor(Math.random() * logs.length)];
+            const time = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const logEntry = document.createElement('div');
+            logEntry.className = 'text-on-surface-variant opacity-0 transition-opacity duration-300';
+            logEntry.innerHTML = `<span class="text-volt-green">[${time}]</span> ${log}`;
+            logContainer.prepend(logEntry);
+            setTimeout(() => logEntry.classList.remove('opacity-0'), 10);
+            
+            if (logContainer.children.length > 8) {
+                logContainer.lastChild.remove();
+            }
+        }
+
+        // Simulate Progress
+        const interval = setInterval(() => {
+            if (progress < 100) {
+                progress += Math.random() * 1.5;
+                if (progress > 100) progress = 100;
+                setProgress(progress);
+                if (Math.random() > 0.7) addLog();
+            } else {
+                statusText.innerText = "Processing Complete";
+                clearInterval(interval);
+                // In a real app, we would redirect here
+                setTimeout(() => {
+                    alert("Analysis Complete! Viewing Results...");
+                }, 1000);
+            }
+        }, 150);
+
+        // Initial logs
+        for(let i=0; i<4; i++) addLog();
+    </script>
+</body></html>
